@@ -36,16 +36,17 @@ const tops = await pg.$$eval('.fac > *', els => [...new Set(els.map(e => Math.ro
 check('facilitator bar stays on one line at 1280px', tops.length === 1, JSON.stringify(tops));
 check('facilitator buttons use Nova button sm height (30px)', await cs('.fac button', 'height') === '30px');
 
-// Moment 3: outline error button = Nova error outline (red-300 border, red-700 text), product lg button
-await pg.click('[data-act=step][data-arg="1"]'); await pg.click('[data-act=step][data-arg="1"]'); await pg.click('[data-act=step][data-arg="1"]');
-await pg.clock.runFor(3000);
+// Scenario 2 Path 1 suggested route: outline error button (Reject) = Nova error outline (red-300 border, red-700 text), product lg button
+// (Scenario 1 Moment 3 lost its red button in the export of 2026-12-17)
+await pg.click('[data-act=sessions]'); await pg.click('text=Scenario 2'); await pg.click('[data-act=pause]');
+await pg.evaluate(() => go('m3r')); await pg.clock.runFor(1000);
 const oe = pg.locator('.o-err').first();
 if (await oe.count()) {
   const [bc, col, h, fs2] = await oe.evaluate(e => { const s = getComputedStyle(e); return [s.borderTopColor, s.color, s.height, s.fontSize]; });
   check('error outline button border is red-300', bc === 'rgb(255, 174, 166)', bc);
   check('error outline button text is red-700', col === 'rgb(177, 37, 52)', col);
   check('button height is product lg 44px, label 15.5px', h === '44px' && (fs2 === '15.5008px' || fs2 === '15.5px'), h + ' ' + fs2);
-} else check('error outline button present on Moment 3', false);
+} else check('error outline button present on the route screen', false);
 
 check('no page errors', errs.length === 0, errs.join(' | '));
 await b.close();

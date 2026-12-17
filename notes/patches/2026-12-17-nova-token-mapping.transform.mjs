@@ -138,5 +138,13 @@ s = s.replace("'animation:up .56s var(--ease-out)'", "'animation:up var(--ui-dur
 // fonts: drop unused Inter 500
 s = s.replace('family=Inter:wght@400;500;600;700', 'family=Inter:wght@400;600;700');
 s = s.replace("max-width:760px}", "max-width:960px}");
+// Export of 2026-12-17 added its own "Elari design system alignment" block with --ds-* tokens: map them onto the Nova names
+{
+  const M = {text:'ui-text', muted:'ui-text-muted', dimmed:'ui-text-dimmed', border:'ui-border', 'border-acc':'ui-border-accented', 'bg-muted':'ui-bg-muted', sec:'ui-bg-secondary', 'sec-soft':'ui-bg-secondary-soft', focus:'ui-focus-ring', link:'ui-text-link', 'shadow-sm':'shadow-sm', 'shadow-md':'shadow-md', 'shadow-lg':'shadow-lg', ease:'ease-out', fast:'ui-duration-fast', base:'ui-duration', slow:'ui-duration-slow'};
+  s = s.replace(/:root\{\n --ds-text:[\s\S]*?--ds-slow:[^}]*\}\n/, '');
+  s = s.replace(/var\(--ds-([a-z-]+)\)/g, (m, k) => { if (!M[k]) throw new Error(`unmapped --ds-${k}`); return `var(--${M[k]})`; });
+  s = s.replace('Tokens below come from the DS reference; this block', "Uses the Nova --ui-* tokens from :root (the export's --ds-* names were mapped onto them); this block");
+  if (/var\(--ds-|--ds-[a-z-]+:/.test(s)) throw new Error('--ds- token left over');
+}
 fs.writeFileSync('index.html', s);
 console.log('ok');
