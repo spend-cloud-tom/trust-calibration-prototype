@@ -85,3 +85,7 @@ notes/patches/      One patch per change
 notes/checks/       One browser check per change
 .impeccable/        Design critique snapshots
 ```
+
+## Photo credits
+
+The request photos are real photos from [Pexels](https://www.pexels.com/license/): the [control panel](https://www.pexels.com/photo/person-using-washing-machine-5591460/) (5591460) and [Engin Akyurt's drum photo](https://www.pexels.com/photo/the-washing-machine-washes-dirty-colored-clothes-27376258/) (27376258). The F24 readout and the asset stickers are drawn on top. The cropped files are in `assets/photos/`.
