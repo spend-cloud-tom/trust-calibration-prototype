@@ -52,3 +52,7 @@ The first version's duration swap also rewrote the token definitions in `:root` 
 
 ## Verify
 `cd <folder with playwright> && node /home/tom/projects/trust-calibration-prototype/notes/checks/2026-12-17-nova-token-mapping.mjs`. All lines should be PASS. Also run the other checks in `notes/checks/`, because this change touches shared CSS.
+
+## Later changes
+
+2026-12-17-ticker-no-overlap builds on this change (uses its motion tokens, adds `--ease-in`). Reapply this change first.

@@ -18,5 +18,6 @@
 | 9 | 2026-12-17-polish-pass | 2026-12-17 | Polish: supplier rows line up across both cards, "today 08:47" stays whole, facilitator chevron icons + hover, lilac text selection and purple caret | [note](2026-12-17-polish-pass.md) | active |
 | 10 | 2026-12-17-smooth-facilitator-chrome | 2026-12-17 | Smooth facilitator chrome: off-path taps show a 2.8 s toast "Not part of this test. Try another option." over the facilitator bar (no bar wrap, no phone jump), Hide fades controls in place behind an eye-icon toggle, Sessions and scenario pick crossfade | [note](2026-12-17-smooth-facilitator-chrome.md) | active |
 | 11 | 2026-12-17-nova-token-mapping | 2026-12-17 | Nova design system: Nuxt UI token names in :root and everywhere, Nova button tokens (product shape, lg/sm, error outline), palette-only colours, Nova shadows/radii/durations, no Inter 500 | [note](2026-12-17-nova-token-mapping.md) | active |
+| 12 | 2026-12-17-ticker-no-overlap | 2026-12-17 | Agent ticker (Scenario 1 Moment 2): old step fades out before the new one rises in, no overlapping text; box grows instead of clipping a step that wraps further | [note](2026-12-17-ticker-no-overlap.md) | active |
 
 Status values: `active` (reapply after every export), `upstreamed` (now in the Claude source, skip it), `dropped` (no longer wanted, skip it).
