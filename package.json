@@ -1,0 +1,12 @@
+{
+  "name": "trust-calibration-prototype",
+  "private": true,
+  "description": "Clickable phone prototype for the Policy Agent trust calibration test",
+  "scripts": {
+    "serve": "serve . -l 4800",
+    "start": "npm run serve"
+  },
+  "devDependencies": {
+    "serve": "^14.2.8"
+  }
+}
