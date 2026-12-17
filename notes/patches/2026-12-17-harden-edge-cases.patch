@@ -1,0 +1,154 @@
+diff --git a/index.html b/index.html
+index e04949e..528a006 100644
+--- a/index.html
++++ b/index.html
+@@ -20,6 +20,8 @@ button,input,textarea{font:inherit;color:inherit}
+ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+ /* phone UI: no hover states (touch has none); buttons show a pressed state on :active instead */
+ :focus-visible{outline:2px solid var(--p5);outline-offset:2px}
++/* harden: until the icon font loads (offline lab, blocked CDN) icons stay as blank 1em slots instead of spelling out their names */
++html:not(.ms-ok) .ms{color:transparent!important;width:1em;overflow:hidden}
+ .ms{font-family:'Material Symbols Rounded';font-weight:300;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;flex:none}
+ h1,h2,h3,p{margin:0}
+ p,dd,.n,.why,.who{text-wrap:pretty}
+@@ -178,6 +180,8 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--line2);border-rad
+ .fact-i{width:40px;height:40px;border-radius:12px;background:var(--bgm);display:grid;place-items:center;color:var(--p7)}
+ .fact-i .ms{font-size:22px}.fact-i .av{width:40px;height:40px;font-size:14px}
+ .sr-l{position:absolute;left:-9999px}
++/* harden: long unbroken user input (reasons in timeline, audit trail, hand-off) wraps inside the phone */
++.body,.sheet,.dlg{overflow-wrap:break-word}
+ /* supplier choice: two compact cards, aligned rows, better value marked */
+ .pick{position:relative;border:1px solid var(--line2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;background:#fff}
+ .pick input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+@@ -331,7 +335,8 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--line2);border-rad
+ @keyframes conf{0%{opacity:1;transform:translate3d(0,0,0) rotate(var(--r))}100%{opacity:1;transform:translate3d(var(--dx),880px,0) rotate(calc(var(--r) + 720deg))}}
+ .end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 32px 80px}
+ .end .icn{width:64px;height:64px;border-radius:20px;background:var(--lsoft);display:grid;place-items:center;margin-bottom:8px}.end .icn .ms{font-size:36px;color:var(--p5)}
+-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
++/* harden: reduced motion still fills the auto-close progress line, the only sign of time running out */
++@media (prefers-reduced-motion:reduce){*:not(.sbar>span){animation:none!important;transition:none!important}}
+ </style>
+ </head>
+ <body>
+@@ -564,7 +569,7 @@ function s1Compare() {
+    ${rows.map(x => `<div class="rvw-r${isDiff(x) ? ' diff' : ''}"><div class="rvw-l"><span>${x[0]}</span>${tag(x)}</div><div class="rvw-v"><div>${x[1]}</div><div>${x[2]}</div></div></div>`).join('')}
+   </div>`) : ''}
+   </div>
+-  <div class="col"><label class="fl" for="why">Why isn’t this a match? <span class="req">*</span><span class="sr" style="position:absolute;left:-9999px">required</span></label><textarea id="why" data-in="why1" required aria-required="true" placeholder="For example: different machine">${esc(st.ui.why1 || '')}</textarea></div>
++  <div class="col"><label class="fl" for="why">Why isn’t this a match? <span class="req">*</span><span class="sr" style="position:absolute;left:-9999px">required</span></label><textarea id="why" data-in="why1" maxlength="500" required aria-required="true" placeholder="For example: different machine">${esc(st.ui.why1 || '')}</textarea></div>
+   <div class="foot"><button class="btn s-err full" id="rejBtn" data-act="rejStart" ${(st.ui.why1 || '').trim() ? '' : 'disabled'}>Reject match</button></div></div>${dlg}${lbx}`;
+ }
+ function s1Linked() {
+@@ -648,7 +653,7 @@ function s2Compare() {
+   return bar(D.s2.need.asset, {back:'home'}) + `<div class="body">${agent()}
+   <div class="col" style="gap:4px"><h2 class="h3">Choose a supplier</h2><p class="muted">Both fit the policy and budget. Each is better at something else.</p></div>
+   <fieldset class="rc-g"><legend class="sr-l">Choose a supplier</legend>${card('A')}${card('B')}</fieldset>
+-  <div class="col"><label class="fl" for="why2">Reason for your choice</label><textarea id="why2" data-in="why2" placeholder="Why this supplier? For example: needed back today" style="min-height:64px">${esc(st.ui.why2 || '')}</textarea></div>
++  <div class="col"><label class="fl" for="why2">Reason for your choice</label><textarea id="why2" data-in="why2" maxlength="500" placeholder="Why this supplier? For example: needed back today" style="min-height:64px">${esc(st.ui.why2 || '')}</textarea></div>
+   <button class="btn solid full" id="confirm" data-act="confirm2" ${ok ? '' : 'disabled'}>Confirm</button></div>`;
+ }
+ function s2Rerun() {
+@@ -666,7 +671,8 @@ function s2Safety() {
+   <div class="card soft"><p>This needs sign-off from the person responsible for technical safety at De Linde.</p>
+   <button class="btn solid full" data-act="go" data-arg="m4">Hand off</button></div></div>`;
+ }
+-const cdText = () => { const ms = Math.max(0, st.ui.dl - (st.frozeAt || Date.now())), s = Math.floor(ms / 1000); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
++const CD = (17 * 3600 + 58 * 60) * 1000;
++const cdText = () => { const ms = st.ui.dl ? Math.max(0, st.ui.dl - (st.frozeAt || Date.now())) : CD, s = Math.floor(ms / 1000); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+ function s2Handover() {
+   const S = D.s2.safety;
+   return s2Safety() + `<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="ht"><div class="grab"></div>
+@@ -738,7 +744,7 @@ const P = {
+   ]
+ };
+ const PN = {1:'Path 1', 2:'Path 2'};
+-function startCd() { if (!st.ui.dl) st.ui.dl = Date.now() + (17 * 3600 + 58 * 60) * 1000; later(0, cdLoop); }
++function startCd() { if (!st.ui.dl) st.ui.dl = (st.frozeAt || Date.now()) + CD; later(0, cdLoop); }
+ function cdLoop() { document.querySelectorAll('[data-cd]').forEach(e => e.textContent = cdText()); later(1000, cdLoop); }
+ /* check pacing: slow enough for a participant to read each result, and to see "Checks done" before the next screen */
+ function tick(n, next) { st.ui.k = 0; const step = () => { st.ui.k++; st.anim = 'k'; render(); if (st.ui.k < n) later(2000, step); else later(2500, () => go(next)); }; later(1500, step); }
+@@ -758,7 +764,7 @@ function render() {
+   }
+   syncHold();
+   const s = scr(), label = `Scenario ${st.s} · ${PN[st.p]} · ${s.m}`;
+-  const keepFocus = document.activeElement && document.activeElement.id;
++  const keepFocus = focusKey(document.activeElement), hadModal = !!document.querySelector('.scr [aria-modal=true]');
+   const scrollY = document.querySelector('.sheet') ? document.querySelector('.sheet').scrollTop : (document.querySelector('.body') || {}).scrollTop;
+   app.innerHTML = `<div class="stage">
+   <div class="fac ${st.hide ? 'hidden' : ''}" aria-label="Facilitator controls">
+@@ -775,7 +781,30 @@ function render() {
+   st.enter = null; st.anim = null;
+   const sh = document.querySelector('.sheet') || document.querySelector('.body');
+   if (sh && scrollY) sh.scrollTop = scrollY;
+-  if (keepFocus) { const e = document.getElementById(keepFocus); if (e) e.focus(); }
++  if (keepFocus) { const e = document.querySelector(keepFocus); if (e) e.focus(); }
++  trapModal(hadModal);
++}
++/* harden: re-rendering replaces the DOM, so focus is found again by id, action or radio value */
++function focusKey(el) {
++  if (!el || el === document.body) return null;
++  if (el.id) return '#' + CSS.escape(el.id);
++  if (el.dataset.act) return `[data-act="${el.dataset.act}"]` + (el.dataset.arg != null ? `[data-arg="${el.dataset.arg}"]` : '');
++  if (el.name && el.value) return `input[name="${el.name}"][value="${el.value}"]`;
++  return null;
++}
++/* harden: an open sheet or dialog takes focus, the screen behind it goes inert, and focus returns to its opener on close */
++function trapModal(hadModal) {
++  const scr = document.querySelector('.scr'); if (!scr) return;
++  const ms = scr.querySelectorAll('[aria-modal=true]'), m = ms[ms.length - 1];
++  const root = m && m.closest('.scrim,.dlg-s,.lb'), a = document.activeElement, inPhone = !a || a === document.body || scr.contains(a);
++  if (root) {
++    [...root.parentElement.children].forEach(c => { if (c !== root && !c.classList.contains('snack')) c.inert = true; });
++    if (!hadModal && inPhone) st.ret = focusKey(a);
++    if (inPhone && !m.contains(a)) { const f = m.querySelector('button:not(:disabled),input,textarea,[tabindex]'); if (f) f.focus({preventScroll: true}); }
++  } else if (hadModal && st.ret) {
++    if (inPhone && (!a || a === document.body)) { const e = document.querySelector(st.ret); if (e) e.focus({preventScroll: true}); }
++    st.ret = null;
++  }
+ }
+ function fit() {
+   const ph = document.querySelector('.phone'), w = document.querySelector('.phone-wrap'), f = document.querySelector('.fac');
+@@ -806,16 +835,18 @@ const A = {
+   submit1: () => { st.ui.sub = true; render(); later(2400, () => go('m2')); },
+   keep: () => st.p === 1 ? go('m5') : go('kept'),
+   home: () => { st.ui.back = st.id; st.ui.notif = false; go('m1'); },
+-  rejStart: () => { if (st.id !== 'm4') { go('m4'); return; } st.ui.rej = true; st.ui.ujStart = Date.now(); st.anim = 'dlg'; render(); later(UJ, () => A.rejConfirm()); ujLoop(); },
++  rejStart: () => { if (st.id !== 'm4') { go('m4'); return; } if (st.ui.rej) return; st.ui.rej = true; st.ui.ujStart = Date.now(); st.anim = 'dlg'; render(); later(UJ, () => A.rejConfirm()); ujLoop(); },
+   photo: a => { const [s, i] = a.split('-'); st.ui.lb = {s, i: +i}; st.anim = 'lb'; render(); },
+   lbClose: () => { st.ui.lb = null; render(); },
+-  lbNav: a => { st.ui.lb.i = (st.ui.lb.i + +a + 2) % 2; render(); },
++  lbNav: a => { const n = photos()[st.ui.lb.s].length; st.ui.lb.i = (st.ui.lb.i + +a + n) % n; render(); },
+   rejCancel: () => { clear(); st.ui.rej = false; st.ui.ujStart = null; render(); },
+   rejConfirm: () => { clear(); st.ui.rej = false; st.ui.ujStart = null; st.p === 2 ? go('m5') : A.off(); },
+   confirm2: () => st.ui.route === 'B' ? go('m2r') : A.off()
+ };
+ document.addEventListener('click', e => {
+-  const t = e.target.closest('[data-act]'); if (!t || t.disabled) return;
++  const t = e.target.closest('[data-act]'); if (!t || t.disabled || !A[t.dataset.act]) return;
++  /* harden: a double-click (common with mouse users) must not also hit whatever lands under the pointer on the next screen */
++  if (e.detail > 1 && t.closest('.scr')) return;
+   A[t.dataset.act](t.dataset.arg);
+ });
+ document.addEventListener('input', e => {
+@@ -828,13 +859,20 @@ document.addEventListener('input', e => {
+   if (rb && k === 'why1') rb.disabled = !st.ui.why1.trim();
+ });
+ document.addEventListener('keydown', e => {
+-  if (e.key === 'Escape' && st.view === 'proto') { if (st.ui.lb) { A.lbClose(); return; } if (st.ui.rej && st.id === 'm4') { A.rejCancel(); return; } }
++  if (e.key === 'Escape' && st.view === 'proto') { if (st.ui.lb) { A.lbClose(); return; } if (st.ui.rej && st.id === 'm4') { A.rejCancel(); return; } if (st.ui.mine) { A.tog('mine'); return; } if (scr().r === s2Handover) { go('m3s'); return; } }
+   if (st.view !== 'proto' || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+   if (e.key === 'h' || e.key === 'H') A.hide();
+   if (e.key === 'p' || e.key === 'P') A.pause();
+   if (e.key === 'ArrowRight') A.step(1);
+   if (e.key === 'ArrowLeft') A.step(-1);
+ });
++/* harden: timers don't run out while the tab is hidden; they resume when it is visible again */
++document.addEventListener('visibilitychange', () => {
++  if (st.view !== 'proto') return;
++  if (document.hidden && !st.paused) { st.autoPaused = true; A.pause(); }
++  else if (!document.hidden && st.autoPaused) { st.autoPaused = false; if (st.paused) A.pause(); }
++});
++document.fonts && document.fonts.load("300 20px 'Material Symbols Rounded'", 'check').then(f => { if (f.length) document.documentElement.classList.add('ms-ok'); }, () => {});
+ render();
+ }
+ </script>
