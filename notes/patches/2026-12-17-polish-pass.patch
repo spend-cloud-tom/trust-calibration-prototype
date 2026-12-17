@@ -1,52 +1,32 @@
 diff --git a/index.html b/index.html
-index a994d93..24fefcf 100644
+index 2210305..d9502bd 100644
 --- a/index.html
 +++ b/index.html
-@@ -20,6 +20,9 @@ button,input,textarea{font:inherit;color:inherit}
+@@ -20,6 +20,8 @@ button,input,textarea{font:inherit;color:inherit}
  button{cursor:pointer;-webkit-tap-highlight-color:transparent}
  /* phone UI: no hover states (touch has none); buttons show a pressed state on :active instead */
  :focus-visible{outline:2px solid var(--p5);outline-offset:2px}
-+/* polish: text selection and caret from the palette instead of browser blue */
 +::selection{background:var(--lilac);color:var(--ink)}
 +input,textarea{caret-color:var(--p5)}
- /* harden: until the icon font loads (offline lab, blocked CDN) icons stay as blank 1em slots instead of spelling out their names */
  html:not(.ms-ok) .ms{color:transparent!important;width:1em;overflow:hidden}
  .ms{font-family:'Material Symbols Rounded';font-weight:300;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;flex:none}
-@@ -35,7 +38,9 @@ p,dd,.n,.why,.who{text-wrap:pretty}
+ h1,h2,h3,p{margin:0}
+@@ -34,7 +36,8 @@ p,dd,.n,.why,.who{text-wrap:pretty}
  .fac{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--muted);max-width:760px}
  .fac .lab{font:600 12px/16px Inter,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
  .fac button{height:28px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:12px}
 -.fac button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-+/* polish: facilitator chrome runs on a laptop with a mouse, so it gets hover; icon buttons stay square-ish */
 +.fac button{display:inline-flex;align-items:center;gap:2px}.fac button:hover{background:var(--l50)}.fac button .ms{font-size:18px;margin:0 -4px}
 +.fac button[aria-pressed=true],.fac button[aria-pressed=true]:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
  .fac .msg{color:var(--otext);min-width:0}
  .fac.hidden>*:not(.show){display:none}
  .phone-wrap{flex:none}
-@@ -196,6 +201,8 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--line2);border-rad
- .pick:has(input:checked) .rdot{border-color:var(--ink);background:var(--ink)}
- .pick:has(input:checked) .rdot::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
- .pick-n{min-height:48px;margin-bottom:-6px}
-+/* polish: the two supplier cards share row tracks, so price, visit and history sit side by side even when one value wraps */
-+.rc-g:has(.pick){grid-template-rows:repeat(6,auto);row-gap:8px}.rc-g .pick{display:grid;grid-row:span 6;grid-template-rows:subgrid;align-content:start}.rc-g .pick .pick-n{min-height:0;margin-bottom:0}
- .gr{display:flex;align-items:center;gap:4px;font-size:14px;line-height:20px}.gr-s{color:#e8a317;font-size:16px}
- /* review stars: grey base row, amber row clipped to the rating */
- .stars{position:relative;display:inline-block;font-size:16px;line-height:20px;letter-spacing:1px;color:var(--line2);white-space:nowrap}
-@@ -521,7 +528,7 @@ function s1Checking() {
-   ${done ? `<p class="muted${fresh ? ' fade-in' : ''}">Open case ${c.id} looks like the same problem. Review the match to decide how your request continues.</p>` : ''}
-   ${done ? `<div class="found${fresh ? ' fade-in' : ''}">${tog('fc', `<span class="row" style="gap:8px"><span class="h4">Open case ${c.id}</span><span class="badge b-info">${c.status}</span></span>`)}${st.ui.fc ? rv('fc', `<div class="col" style="gap:10px;padding-bottom:10px">${dl([['Asset', `${c.asset} · ${c.no}`], ['Location', c.loc], ['Problem', c.prob], ['Reported', `${c.when} by ${c.by}`]])}<button class="btn link" style="align-self:flex-start" data-act="go" data-arg="m4">Compare with my request</button></div>`) : ''}</div>
-   <button class="btn o-err full${fresh ? ' fade-in' : ''}" data-act="go" data-arg="m4">This is not the same problem</button>` : `${tog('open', 'View status')}${st.ui.open ? rv('open', steps(list)) : ''}`}</div>
--  <button class="qi" data-act="tog" data-arg="mine" style="flex-direction:row;align-items:center;gap:12px;background:var(--bgm);border-color:var(--bgm)"><span class="ms" style="font-size:24px;color:var(--muted)" aria-hidden="true">description</span><span class="grow"><span class="t" style="display:block">See details of my request</span><span class="sm muted">${D.s1.req.asset} · reported ${D.s1.req.when.toLowerCase()}</span></span><span class="ms" style="font-size:24px" aria-hidden="true">chevron_right</span></button></div>${done ? snack() : ''}${st.ui.mine ? myCase() : ''}`;
-+  <button class="qi" data-act="tog" data-arg="mine" style="flex-direction:row;align-items:center;gap:12px;background:var(--bgm);border-color:var(--bgm)"><span class="ms" style="font-size:24px;color:var(--muted)" aria-hidden="true">description</span><span class="grow"><span class="t" style="display:block">See details of my request</span><span class="sm muted">${D.s1.req.asset} · reported <span class="nw">${D.s1.req.when.toLowerCase()}</span></span></span><span class="ms" style="font-size:24px" aria-hidden="true">chevron_right</span></button></div>${done ? snack() : ''}${st.ui.mine ? myCase() : ''}`;
- }
- function s1Match() {
-   const c = match();
-@@ -775,7 +782,7 @@ function render() {
+@@ -984,7 +987,7 @@ function render() {
    <div class="fac ${st.hide ? 'hidden' : ''}" aria-label="Facilitator controls">
     <span class="lab" id="lab">${label}</span>
     <button data-act="path" data-arg="1" aria-pressed="${st.p === 1}">Path 1</button><button data-act="path" data-arg="2" aria-pressed="${st.p === 2}">Path 2</button>
 -   <button data-act="step" data-arg="-1" aria-label="Previous screen">◀</button><button data-act="pause" aria-pressed="${!!st.paused}" aria-label="${st.paused ? 'Resume auto-advance' : 'Pause auto-advance'}">${st.paused ? 'Paused · resume' : 'Pause'}</button><button data-act="step" data-arg="1" aria-label="Next screen">▶</button>
 +   <button data-act="step" data-arg="-1" aria-label="Previous screen">${ic('chevron_left')}</button><button data-act="pause" aria-pressed="${!!st.paused}" aria-label="${st.paused ? 'Resume auto-advance' : 'Pause auto-advance'}">${st.paused ? 'Paused · resume' : 'Pause'}</button><button data-act="step" data-arg="1" aria-label="Next screen">${ic('chevron_right')}</button>
-    <button data-act="restart">Restart</button><button data-act="sessions">Sessions</button>
+    <button data-act="restart">Restart</button><button data-act="sessions">Scenarios</button>
     <button class="show" data-act="hide">${st.hide ? 'Show controls' : 'Hide'}</button>
     ${st.msg ? `<span class="msg" role="status">${st.msg}</span>` : ''}</div>

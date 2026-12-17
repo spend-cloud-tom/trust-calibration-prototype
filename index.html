@@ -20,6 +20,8 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* phone UI: no hover states (touch has none); buttons show a pressed state on :active instead */
 :focus-visible{outline:2px solid var(--p5);outline-offset:2px}
+::selection{background:var(--lilac);color:var(--ink)}
+input,textarea{caret-color:var(--p5)}
 html:not(.ms-ok) .ms{color:transparent!important;width:1em;overflow:hidden}
 .ms{font-family:'Material Symbols Rounded';font-weight:300;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;flex:none}
 h1,h2,h3,p{margin:0}
@@ -34,7 +36,8 @@ p,dd,.n,.why,.who{text-wrap:pretty}
 .fac{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--muted);max-width:760px}
 .fac .lab{font:600 12px/16px Inter,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 .fac button{height:28px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:12px}
-.fac button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fac button{display:inline-flex;align-items:center;gap:2px}.fac button:hover{background:var(--l50)}.fac button .ms{font-size:18px;margin:0 -4px}
+.fac button[aria-pressed=true],.fac button[aria-pressed=true]:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
 .fac .msg{color:var(--otext);min-width:0}
 .fac.hidden>*:not(.show){display:none}
 .phone-wrap{flex:none}
@@ -984,7 +987,7 @@ function render() {
   <div class="fac ${st.hide ? 'hidden' : ''}" aria-label="Facilitator controls">
    <span class="lab" id="lab">${label}</span>
    <button data-act="path" data-arg="1" aria-pressed="${st.p === 1}">Path 1</button><button data-act="path" data-arg="2" aria-pressed="${st.p === 2}">Path 2</button>
-   <button data-act="step" data-arg="-1" aria-label="Previous screen">◀</button><button data-act="pause" aria-pressed="${!!st.paused}" aria-label="${st.paused ? 'Resume auto-advance' : 'Pause auto-advance'}">${st.paused ? 'Paused · resume' : 'Pause'}</button><button data-act="step" data-arg="1" aria-label="Next screen">▶</button>
+   <button data-act="step" data-arg="-1" aria-label="Previous screen">${ic('chevron_left')}</button><button data-act="pause" aria-pressed="${!!st.paused}" aria-label="${st.paused ? 'Resume auto-advance' : 'Pause auto-advance'}">${st.paused ? 'Paused · resume' : 'Pause'}</button><button data-act="step" data-arg="1" aria-label="Next screen">${ic('chevron_right')}</button>
    <button data-act="restart">Restart</button><button data-act="sessions">Scenarios</button>
    <button class="show" data-act="hide">${st.hide ? 'Show controls' : 'Hide'}</button>
    ${st.msg ? `<span class="msg" role="status">${st.msg}</span>` : ''}</div>
