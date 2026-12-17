@@ -871,7 +871,7 @@ function s2Safety() {
   <p class="muted">The last safety check (${S.last}) was signed off for repairs by ${D.s2.routes.A.supplier}. It doesn’t say whether it covers a repair by ${D.s2.routes.B.supplier}.</p>
   ${steps(s2Checks(D.s2.rerun, 3, true))}</div>
   <div class="card soft"><p>This needs sign-off from the person responsible for technical safety at De Linde.</p>
-  <button class="btn solid full" data-act="go" data-arg="m4">Hand off</button></div></div>`;
+  <button class="btn solid full" data-act="go" data-arg="m4">Hand off the safety check</button></div></div>`;
 }
 const CD = (17 * 3600 + 58 * 60) * 1000;
 const cdText = () => { const ms = st.ui.dl ? Math.max(0, st.ui.dl - (st.paused || Date.now())) : CD, s = Math.floor(ms / 1000); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
@@ -902,7 +902,7 @@ function s2Waiting() {
   <p class="muted">Next step: order to ${B.supplier}, expected by ${S.due.toLowerCase()}.</p>
   <div class="sep"></div><p class="row">${ic('check_circle')}Route changed to ${B.supplier} and logged with your reason.</p></div>
   <div class="card"><div class="row between"><p class="h4">Safety sign-off</p><span class="badge b-warn">Waiting</span></div>
-  <div class="row"><span class="av">${S.initials}</span><div><p style="font-weight:600">${S.expert}</p><p class="sm muted">Holds the safety sign-off</p></div></div>
+  <div class="row"><span class="av">${S.initials}</span><div><p style="font-weight:600">${S.expert}</p><p class="sm muted">${S.role}</p></div></div>
   <div><p class="lab2">Time left in the 24-hour window</p><p class="big cd" data-cd>${cdText()}</p></div>
   ${dl([['Reminder', `To ${S.expert.split(' ')[0]}, ${S.remind.toLowerCase()}`], ['Escalation', `To ${S.esc}, ${S.escAt.toLowerCase()}`], ['Fulfilment', 'Starts once the safety sign-off is received']])}</div>
   ${tlFold('tl', 'Timeline', list)}</div>`;

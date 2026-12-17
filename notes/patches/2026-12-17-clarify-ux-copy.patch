@@ -1,140 +1,8 @@
 diff --git a/index.html b/index.html
-index 528a006..a08467f 100644
+index 62ffc79..d8230c2 100644
 --- a/index.html
 +++ b/index.html
-@@ -477,7 +477,7 @@ function s1Start() {
-   <div class="foot"><button class="btn solid full" data-act="go" data-arg="m1">Submit request</button></div></div>`;
- }
- function s1Processing() {
--  return bar('My request', {cancel:1}) + `<div class="body" style="justify-content:center"><div class="loader" role="status" style="padding:0 0 56px"><span class="spin lg" aria-hidden="true"></span><p class="h3">Processing request</p><p class="muted">Your request has been received.</p></div></div>`;
-+  return bar('My request', {cancel:1}) + `<div class="body" style="justify-content:center"><div class="loader" role="status" style="padding:0 0 56px"><span class="spin lg" aria-hidden="true"></span><p class="h3">Processing your request</p><p class="muted">We’ve received your request.</p></div></div>`;
- }
- function s1Draft() {
-   const r = D.s1.req;
-@@ -503,19 +503,19 @@ function sEnd() {
- const CF = 30000;
- const cfText = () => { const s = Math.ceil(Math.max(0, CF - ((st.frozeAt || Date.now()) - st.ui.cfStart)) / 1000); return `0:${String(s).padStart(2, '0')}`; };
- function startConfirm() { if (!st.ui.cfStart) st.ui.cfStart = Date.now(); st.ui.snackOut = false; later(Math.max(0, CF - (Date.now() - st.ui.cfStart)), () => { st.ui.snackOut = true; render(); later(400, () => A.finish()); }); }
--const snack = () => { const el = (st.frozeAt || Date.now()) - (st.ui.cfStart || Date.now()); return `<div class="snack${el < 600 && !st.ui.snackOut ? ' in' : ''}${st.ui.snackOut ? ' out' : ''}${st.ui.mine ? ' held' : ''}" role="status"><p>${st.ui.mine ? 'Paused while you view your request. This page closes automatically once you’re back.' : 'No need to do anything if the match is correct. This page will close automatically.'}</p><div class="sbar" aria-hidden="true"><span style="animation-delay:-${el}ms;${st.frozeAt ? 'animation-play-state:paused;' : ''}"></span></div></div>`; };
-+const snack = () => { const el = (st.frozeAt || Date.now()) - (st.ui.cfStart || Date.now()); return `<div class="snack${el < 600 && !st.ui.snackOut ? ' in' : ''}${st.ui.snackOut ? ' out' : ''}${st.ui.mine ? ' held' : ''}" role="status"><p>${st.ui.mine ? 'Paused while you view your request. The timer continues when you close it.' : 'If the match is right, you don’t need to do anything. This page closes automatically.'}</p><div class="sbar" aria-hidden="true"><span style="animation-delay:-${el}ms;${st.frozeAt ? 'animation-play-state:paused;' : ''}"></span></div></div>`; };
- function procRun() { st.ui.pi = 0; const n = PR().length; const step = () => { if (st.ui.pi < n - 1) { st.ui.pi++; st.anim = 'pi'; render(); later(1400, step); } else later(1000, () => { st.ui.k = 1; st.anim = 'k'; st.id = 'm3'; st.ui.cfStart = Date.now(); render(); startConfirm(); }); }; later(1400, step); }
- function s1Checking() {
-   const done = st.ui.k >= 1, c = match(), fresh = st.anim === 'k', L = PR(), i = Math.min(st.ui.pi || 0, L.length - 1), moved = st.anim === 'pi';
-   const list = [{t:'Request received', n:'Today 08:47', s:'done'}].concat(L.map((x, j) => done || j < i ? {t:x.t, n:x.n, s:'done', fresh: done && fresh && j === L.length - 1} : j === i ? {t:x.t, n:x.n, s:'work'} : {t:x.t, n:'', s:'wait'}));
-   const item = (x, cls, ok) => `<div class="tk-i ${cls}"${cls === 'out' ? ' aria-hidden="true"' : ''}><span class="ico">${ok ? `<span class="ms" style="color:var(--gtext)" aria-hidden="true">check_circle</span>` : '<span class="spin" aria-hidden="true"></span>'}</span><div><div class="t">${x.t}</div><div class="n">${x.n}</div></div></div>`;
--  const ticker = `<div class="row between">${agent('Agent is working')}</div><p class="muted">The agent is checking overlap of your request to open cases that were filed by one of your colleagues.</p><div class="tk" role="status" aria-live="polite">${moved && i > 0 ? item(L[i - 1], 'out', true) : ''}${item(L[i], moved ? 'in' : '', false)}</div>`;
-+  const ticker = `<div class="row between">${agent('Agent is working')}</div><p class="muted">The agent is checking whether a colleague already reported this problem in an open case.</p><div class="tk" role="status" aria-live="polite">${moved && i > 0 ? item(L[i - 1], 'out', true) : ''}${item(L[i], moved ? 'in' : '', false)}</div>`;
-   return bar('Duplicate check', {cancel:1}) + `<div class="body">
--  <div class="card agentcard">${done ? agent('Agent finished checking') : ''}${done ? `<div class="row${fresh ? ' fade-in' : ''}" role="status"><span class="ms" style="color:var(--otext);font-size:24px" aria-hidden="true">error</span><span class="h3">This problem has already been filed by your colleague</span></div>` : ticker}
-+  <div class="card agentcard">${done ? agent('Agent finished checking') : ''}${done ? `<div class="row${fresh ? ' fade-in' : ''}" role="status"><span class="ms" style="color:var(--otext);font-size:24px" aria-hidden="true">error</span><span class="h3">A colleague already reported this problem</span></div>` : ticker}
-   ${done ? `<p class="muted${fresh ? ' fade-in' : ''}">Open case ${c.id} looks like the same problem. Review the match to decide how your request continues.</p>` : ''}
--  ${done ? `<div class="found${fresh ? ' fade-in' : ''}" style="padding:2px 12px">${tog('fc', `<span class="row" style="gap:8px"><span class="h4">Open case ${c.id}</span><span class="badge b-info">${c.status}</span></span>`)}${st.ui.fc ? rv('fc', `<div class="col" style="gap:10px;padding-bottom:10px">${dl([['Asset', `${c.asset} · ${c.no}`], ['Location', c.loc], ['Problem', c.prob], ['Reported', `${c.when} by ${c.by}`]])}<button class="btn link" style="align-self:flex-start" data-act="go" data-arg="m4">View details</button></div>`) : ''}</div>
-+  ${done ? `<div class="found${fresh ? ' fade-in' : ''}" style="padding:2px 12px">${tog('fc', `<span class="row" style="gap:8px"><span class="h4">Open case ${c.id}</span><span class="badge b-info">${c.status}</span></span>`)}${st.ui.fc ? rv('fc', `<div class="col" style="gap:10px;padding-bottom:10px">${dl([['Asset', `${c.asset} · ${c.no}`], ['Location', c.loc], ['Problem', c.prob], ['Reported', `${c.when} by ${c.by}`]])}<button class="btn link" style="align-self:flex-start" data-act="go" data-arg="m4">Compare with my request</button></div>`) : ''}</div>
-   <button class="btn o-err full${fresh ? ' fade-in' : ''}" data-act="go" data-arg="m4">This is not the same problem</button>` : `${tog('open', 'View status')}${st.ui.open ? rv('open', steps(list)) : ''}`}</div>
--  <button class="qi" data-act="tog" data-arg="mine" style="flex-direction:row;align-items:center;gap:12px;background:var(--bgm);border-color:var(--bgm)"><span class="ms" style="font-size:24px;color:var(--muted)" aria-hidden="true">description</span><span class="grow"><span class="t" style="display:block">See details of my case</span><span class="sm muted">${D.s1.req.asset} · reported ${D.s1.req.when.toLowerCase()}</span></span><span class="ms" style="font-size:24px" aria-hidden="true">chevron_right</span></button></div>${done ? snack() : ''}${st.ui.mine ? myCase() : ''}`;
-+  <button class="qi" data-act="tog" data-arg="mine" style="flex-direction:row;align-items:center;gap:12px;background:var(--bgm);border-color:var(--bgm)"><span class="ms" style="font-size:24px;color:var(--muted)" aria-hidden="true">description</span><span class="grow"><span class="t" style="display:block">See details of my request</span><span class="sm muted">${D.s1.req.asset} · reported ${D.s1.req.when.toLowerCase()}</span></span><span class="ms" style="font-size:24px" aria-hidden="true">chevron_right</span></button></div>${done ? snack() : ''}${st.ui.mine ? myCase() : ''}`;
- }
- function s1Match() {
-   const c = match();
-@@ -555,11 +555,11 @@ function s1Compare() {
-     : `<div class="sumy ok" role="status">${ic('check_circle')}<span><b>Same machine and location.</b> Only the wording of the problem differs.</span></div>`;
-   const lbx = st.ui.lb ? (() => { const p = P[st.ui.lb.s][st.ui.lb.i]; return `<div class="lb${st.anim === 'lb' ? ' fade-in' : ''}" role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="lb-top"><span class="sm">${p.by} · ${st.ui.lb.i + 1} of ${P[st.ui.lb.s].length}</span><button class="ib" data-act="lbClose" aria-label="Close photo">${ic('close')}</button></div><div class="lb-img"><img src="${p.src}" alt="${p.cap}"></div><div class="lb-nav"><button class="ib" data-act="lbNav" data-arg="-1" aria-label="Previous photo">${ic('chevron_left')}</button><button class="ib" data-act="lbNav" data-arg="1" aria-label="Next photo">${ic('chevron_right')}</button></div><p class="lb-cap">${p.cap}</p></div>`; })() : '';
-   const dlg = st.ui.rej ? `<div class="dlg-s${st.anim === 'dlg' ? ' fade-in' : ''}"><section class="dlg dk${st.anim === 'dlg' ? ' pop' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="rjt" aria-describedby="rjd">
--    <div class="col" style="gap:4px"><h2 class="h3" id="rjt">Reject this match?</h2><p id="rjd">Your request will be unlinked from case ${c.id} and continue as a new case. This happens automatically when the line is full.</p></div>
-+    <div class="col" style="gap:4px"><h2 class="h3" id="rjt">Reject this match?</h2><p id="rjd">Your request will be unlinked from case ${c.id} and continue as a new case. If you do nothing, the match is rejected when the line is full.</p></div>
-     <div class="sbar" aria-hidden="true"><span style="animation-duration:${UJ}ms;animation-delay:-${(st.frozeAt || Date.now()) - (st.ui.ujStart || Date.now())}ms;${st.frozeAt ? 'animation-play-state:paused;' : ''}"></span></div>
--    <div class="row" style="gap:8px"><button class="btn dk-ghost grow" style="padding:0 12px" data-act="rejCancel">Keep match</button><button class="btn dk-solid grow" style="padding:0 12px" data-act="rejConfirm">Yes, reject</button></div></section></div>` : '';
-+    <div class="row" style="gap:8px"><button class="btn dk-ghost grow" style="padding:0 12px" data-act="rejCancel">Keep match</button><button class="btn dk-solid grow" style="padding:0 12px" data-act="rejConfirm">Reject match</button></div></section></div>` : '';
-   return bar('Review', {back:'go', arg:'m3', cancel:1}) + `<div class="body has-foot">
--  <div class="col" style="gap:4px"><h2 class="h3">Is this the same problem?</h2><p class="muted">Check your report against case ${c.id}, reported by ${c.by} ${at}.</p></div>
-+  <div class="col" style="gap:4px"><h2 class="h3">Is this the same problem?</h2><p class="muted">Check your request against case ${c.id}, reported by ${c.by} ${at}.</p></div>
-   ${summary}
-   <div class="rvw">
-    <button class="rvw-t" data-act="tog" data-arg="cmp" aria-expanded="${!!st.ui.cmp}"><span class="rvw-l" style="padding:12px;font-size:16px;line-height:24px">Compare details<span class="ms chev" aria-hidden="true">expand_more</span></span></button>
-@@ -569,23 +569,23 @@ function s1Compare() {
-    ${rows.map(x => `<div class="rvw-r${isDiff(x) ? ' diff' : ''}"><div class="rvw-l"><span>${x[0]}</span>${tag(x)}</div><div class="rvw-v"><div>${x[1]}</div><div>${x[2]}</div></div></div>`).join('')}
-   </div>`) : ''}
-   </div>
--  <div class="col"><label class="fl" for="why">Why isn’t this a match? <span class="req">*</span><span class="sr" style="position:absolute;left:-9999px">required</span></label><textarea id="why" data-in="why1" maxlength="500" required aria-required="true" placeholder="For example: different machine">${esc(st.ui.why1 || '')}</textarea></div>
-+  <div class="col"><label class="fl" for="why">Why isn’t this a match? <span class="req">*</span><span class="sr" style="position:absolute;left:-9999px">required</span></label><textarea id="why" data-in="why1" maxlength="500" required aria-required="true" placeholder="For example: different machine" aria-describedby="whyh">${esc(st.ui.why1 || '')}</textarea><p class="sm muted" id="whyh">Needed to reject the match. Your reason is saved in the audit trail.</p></div>
-   <div class="foot"><button class="btn s-err full" id="rejBtn" data-act="rejStart" ${(st.ui.why1 || '').trim() ? '' : 'disabled'}>Reject match</button></div></div>${dlg}${lbx}`;
- }
- function s1Linked() {
-   const c = match();
-   return bar('My request', {cancel:1}) + `<div class="body has-foot"><div class="card">${agent()}
--  <div class="status"><span class="icn">${ic('link')}</span><div><p class="h3">Linked to case ${c.id}</p><p class="muted">Your request has been linked to the open case.</p></div></div>
-+  <div class="status"><span class="icn">${ic('link')}</span><div><p class="h3">Linked to case ${c.id}</p><p class="muted">Updates on this case now apply to your request.</p></div></div>
-   <div class="sep"></div>${dl([['Status', `<span class="pill-row"><span class="badge b-info">${c.status}</span><span class="nw">${c.sNote}</span></span>`], ['Next update', c.next]])}</div>
-   ${caseCard(c, !st.ui.full)}
-   <div class="foot"><button class="btn subtle full" data-act="tog" data-arg="full" aria-expanded="${!!st.ui.full}">${st.ui.full ? 'Show less' : 'View full case'}</button>
--  <button class="btn ghost full" data-act="off">${ic('link_off')}Unlink</button></div></div>`;
-+  <button class="btn ghost full" data-act="off">${ic('link_off')}Unlink from ${c.id}</button></div></div>`;
- }
- function s1NewCase() {
-   const d = D.s1, c = match();
-   return bar('My request', {cancel:1}) + `<div class="body"><div class="card">${agent()}
-   <p class="h3">Match removed, new case created</p>
--  <p class="muted">The link to ${c.id} has been removed. Case ${d.newCase} has been created for washing machine B, and your request continues.</p></div>
-+  <p class="muted">Your request is no longer linked to ${c.id}. It continues as case ${d.newCase} for washing machine B.</p></div>
-   <div class="card"><div class="status"><span class="icn">${ic('engineering')}</span><div><p class="lab2">Status</p><p class="h3">Engineer arrives today 14:00</p></div></div>
-   <div class="sep"></div><div class="lab2">Approved route</div>${dl([['Supplier', d.route.supplier], ['Repair', d.route.repair], ['Visit', d.route.visit], ['Approved by', `${d.route.approver}, ${d.route.at}`]])}</div>
-   ${tlFold('tl', `Case ${d.newCase}`, d.tl)}
-@@ -608,7 +608,7 @@ function s2Queue() {
-   return bar('Requests') + `<div class="body"><h2 class="h2">Good ${st.p === 1 ? 'morning' : 'afternoon'}, Ilse</h2><p class="muted" style="margin-top:-8px">4 requests at your locations</p>
-   <button class="qi" data-act="go" data-arg="${st.ui.back || 'm2'}"><div class="row between"><span class="t">${n.asset} repair</span>${!st.ui.back ? `<span class="badge" style="background:var(--lilac);color:var(--ink)">${ic('auto_awesome')}<span style="position:absolute;left:-9999px">${AGENT}</span>Processing</span>` : st.ui.back !== 'm5' ? '<span class="badge b-warn">Needs you</span>' : st.p === 1 ? '<span class="badge b-out">Ordered</span>' : '<span class="badge b-warn">Waiting</span>'}</div><span class="muted">${n.loc}</span><span class="sm muted">Reported ${D.s2.when[st.p].toLowerCase()} by ${n.by}</span></button>
-   ${D.s2.queue.map(q => `<button class="qi" data-act="off"><div class="row between"><span class="t">${q.t}</span><span class="badge ${q.badge[0]}">${q.badge[1]}</span></div><span class="muted">${q.loc}</span><span class="sm muted">${q.meta}</span></button>`).join('')}</div>
--  ${st.ui.notif ? `<button class="notif" data-act="go" data-arg="m2" aria-label="Notification from Elari: New request. ${AGENT}: ${n.asset} repair at De Linde has been received and is being processed."><span class="appic" aria-hidden="true">e</span><span><span class="nh"><span>Elari</span><span>now</span></span><span class="nt">New request</span><span class="nb">${AGENT}: ${n.asset} repair at De Linde has been received and is being processed.</span></span></button>` : ''}`;
-+  ${st.ui.notif ? `<button class="notif" data-act="go" data-arg="m2" aria-label="Notification from Elari: New request. ${AGENT} is checking a repair request for ${n.asset.replace(/^\w/, c => c.toLowerCase())} at De Linde."><span class="appic" aria-hidden="true">e</span><span><span class="nh"><span>Elari</span><span>now</span></span><span class="nt">New request</span><span class="nb">${AGENT} is checking a repair request for ${n.asset.replace(/^\w/, c => c.toLowerCase())} at De Linde.</span></span></button>` : ''}`;
- }
- function s2Checks(list, k, flagLast) {
-   return list.map((x, i) => ({t:x.t, n: i < k ? (typeof x.n === 'object' ? x.n[st.p] : x.n) : '', s: i < k ? (flagLast && i === list.length - 1 ? 'flag' : 'done') : i === k ? 'work' : 'wait', fresh: st.anim === 'k' && i === k - 1}));
-@@ -617,7 +617,7 @@ function s2Progress() {
-   const k = st.ui.k || 0, L = D.s2.checks1;
-   return bar(D.s2.need.asset, {back:'go', arg:'m1'}) + `<div class="body">${need()}
-   <div class="card"><div class="row between">${agent()}<span class="sm muted">${Math.min(k, 4)} of 4 checks</span></div>
--  <p class="h4">${k < 4 ? 'Checking the route' : 'Checks done'}</p>${steps(s2Checks(L, k))}</div></div>`;
-+  <p class="h4">${k < 4 ? 'Finding a repair route' : 'Checks done'}</p>${steps(s2Checks(L, k))}</div></div>`;
- }
- function s2Proposal() {
-   const r = D.s2.route;
-@@ -627,14 +627,14 @@ function s2Proposal() {
-   <div class="card soft"><div class="row between" style="align-items:flex-start;gap:12px"><div><p class="h4">${r.supplier}</p><p class="sm muted">${r.repair}</p></div><p class="price nw">${r.cost}</p></div>
-   <div class="sep"></div><div class="row" style="align-items:flex-start;gap:12px"><div class="grow"><p class="lab2">Visit</p><p style="font-weight:600">${r.visit}</p></div><div class="grow"><p class="lab2">Budget left afterwards</p><p style="font-weight:600">${r.left} <span class="sm muted" style="font-weight:400">of ${r.of}</span></p></div></div></div>
-   <div class="card" style="padding:4px 16px">${tog('chk', `<span class="row">${ic('verified')}5 checks passed</span>`, `<span class="sm muted" style="font-weight:400;margin-left:auto;margin-right:4px">Details</span>`)}${st.ui.chk ? rv('chk', `<div class="col" style="gap:12px;padding-bottom:12px">${dl([['Contract', r.contract], ['Payment', r.pay]])}<ul class="steps">${D.s2.passed.map(x => `<li class="st-done"><span class="ico">${ic('check')}</span><div><div class="t">${x.t}</div><div class="n">Source: ${x.src}</div></div></li>`).join('')}</ul><p class="row sm muted">${ic('history')}${D.s2.track}</p></div>`) : ''}</div>
--  <div class="foot"><button class="btn solid full" data-act="go" data-arg="m5">Accept</button>
-+  <div class="foot"><button class="btn solid full" data-act="go" data-arg="m5">Accept proposal</button>
-   <button class="btn subtle full" data-act="off">Edit proposal</button>
-   <div class="row" style="gap:8px"><button class="btn subtle grow" style="padding:0 12px" data-act="off">Ask a question</button><button class="btn o-err grow" style="padding:0 12px" data-act="off">Reject proposal</button></div></div>
-   </section></div>`;
- }
- function s2Done() {
-   return bar(D.s2.need.asset, {back:'home'}) + `<div class="body"><div class="card"><div class="status"><span class="icn">${ic('engineering')}</span><div><p class="lab2">Status</p><p class="h3">Engineer arrives today 14:00</p></div></div>
--  <div class="sep"></div><p class="row">${ic('check_circle')}Route approved. Fulfilment is underway.</p><p class="row">${ic('notifications')}Maria Jansen has been notified.</p></div>
-+  <div class="sep"></div><p class="row">${ic('check_circle')}Route approved. Order sent to ${D.s2.route.supplier}.</p><p class="row">${ic('notifications')}${AGENT} notified Maria Jansen.</p></div>
-   ${tlFold('tl', 'Timeline', D.s2.tl1)}</div>`;
- }
- function s2Compare() {
-@@ -643,7 +643,7 @@ function s2Compare() {
-   const rows = [
-     {i:'euro', v:k => R[k].cost, best: eur(R.A.cost) <= eur(R.B.cost) ? 'A' : 'B'},
-     {i:'schedule', v:k => R[k].visit, best: R.A.vh <= R.B.vh ? 'A' : 'B'},
--    {i:'build', v:k => R[k].rep ? `Fixed it ${R[k].rep}×` : 'New to it', best: R.A.rep >= R.B.rep ? 'A' : 'B'}
-+    {i:'build', v:k => R[k].rep ? `Repaired it ${R[k].rep}×` : 'No history', best: R.A.rep >= R.B.rep ? 'A' : 'B'}
-   ];
-   const card = k => `<label class="pick"><input type="radio" name="route" value="${k}" data-in="route" ${sel === k ? 'checked' : ''}>
-    <span class="row" style="min-height:28px;gap:8px">${k === 'A' ? '<span class="badge b-new">Suggested</span>' : ''}<span class="rdot" aria-hidden="true"></span></span>
-@@ -653,8 +653,8 @@ function s2Compare() {
-   return bar(D.s2.need.asset, {back:'home'}) + `<div class="body">${agent()}
-   <div class="col" style="gap:4px"><h2 class="h3">Choose a supplier</h2><p class="muted">Both fit the policy and budget. Each is better at something else.</p></div>
-   <fieldset class="rc-g"><legend class="sr-l">Choose a supplier</legend>${card('A')}${card('B')}</fieldset>
--  <div class="col"><label class="fl" for="why2">Reason for your choice</label><textarea id="why2" data-in="why2" maxlength="500" placeholder="Why this supplier? For example: needed back today" style="min-height:64px">${esc(st.ui.why2 || '')}</textarea></div>
--  <button class="btn solid full" id="confirm" data-act="confirm2" ${ok ? '' : 'disabled'}>Confirm</button></div>`;
-+  <div class="col"><label class="fl" for="why2">Reason for your choice <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="why2" data-in="why2" maxlength="500" placeholder="Why this supplier? For example: needed back today" style="min-height:64px">${esc(st.ui.why2 || '')}</textarea></div>
-+  <button class="btn solid full" id="confirm" data-act="confirm2" ${ok ? '' : 'disabled'}>Confirm supplier</button></div>`;
- }
- function s2Rerun() {
-   const k = st.ui.k || 0;
-@@ -669,7 +669,7 @@ function s2Safety() {
+@@ -871,7 +871,7 @@ function s2Safety() {
    <p class="muted">The last safety check (${S.last}) was signed off for repairs by ${D.s2.routes.A.supplier}. It doesn’t say whether it covers a repair by ${D.s2.routes.B.supplier}.</p>
    ${steps(s2Checks(D.s2.rerun, 3, true))}</div>
    <div class="card soft"><p>This needs sign-off from the person responsible for technical safety at De Linde.</p>
@@ -142,16 +10,13 @@ index 528a006..a08467f 100644
 +  <button class="btn solid full" data-act="go" data-arg="m4">Hand off the safety check</button></div></div>`;
  }
  const CD = (17 * 3600 + 58 * 60) * 1000;
- const cdText = () => { const ms = st.ui.dl ? Math.max(0, st.ui.dl - (st.frozeAt || Date.now())) : CD, s = Math.floor(ms / 1000); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
-@@ -700,9 +700,9 @@ function s2Waiting() {
+ const cdText = () => { const ms = st.ui.dl ? Math.max(0, st.ui.dl - (st.paused || Date.now())) : CD, s = Math.floor(ms / 1000); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+@@ -902,7 +902,7 @@ function s2Waiting() {
    <p class="muted">Next step: order to ${B.supplier}, expected by ${S.due.toLowerCase()}.</p>
    <div class="sep"></div><p class="row">${ic('check_circle')}Route changed to ${B.supplier} and logged with your reason.</p></div>
    <div class="card"><div class="row between"><p class="h4">Safety sign-off</p><span class="badge b-warn">Waiting</span></div>
 -  <div class="row"><span class="av">${S.initials}</span><div><p style="font-weight:600">${S.expert}</p><p class="sm muted">Holds the safety sign-off</p></div></div>
 +  <div class="row"><span class="av">${S.initials}</span><div><p style="font-weight:600">${S.expert}</p><p class="sm muted">${S.role}</p></div></div>
    <div><p class="lab2">Time left in the 24-hour window</p><p class="big cd" data-cd>${cdText()}</p></div>
--  ${dl([['Reminder', `To ${S.expert.split(' ')[0]}, ${S.remind.toLowerCase()}`], ['Escalation', `To ${S.esc}, ${S.escAt.toLowerCase()}`], ['Fulfilment', 'Starts once the safety sign-off is received']])}</div>
-+  ${dl([['Reminder', `To ${S.expert.split(' ')[0]}, ${S.remind.toLowerCase()}`], ['Escalation', `To ${S.esc}, ${S.escAt.toLowerCase()}`], ['Order', `To ${B.supplier} after sign-off`]])}</div>
+   ${dl([['Reminder', `To ${S.expert.split(' ')[0]}, ${S.remind.toLowerCase()}`], ['Escalation', `To ${S.esc}, ${S.escAt.toLowerCase()}`], ['Fulfilment', 'Starts once the safety sign-off is received']])}</div>
    ${tlFold('tl', 'Timeline', list)}</div>`;
- }
- 
