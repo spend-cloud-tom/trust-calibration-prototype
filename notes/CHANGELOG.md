@@ -17,5 +17,6 @@
 | 8 | 2026-12-17-flatten-found-case | 2026-12-17 | Moment 3: the matched open case is a section between hairlines inside the agent card, not a nested card | [note](2026-12-17-flatten-found-case.md) | active |
 | 9 | 2026-12-17-polish-pass | 2026-12-17 | Polish: supplier rows line up across both cards, "today 08:47" stays whole, facilitator chevron icons + hover, lilac text selection and purple caret | [note](2026-12-17-polish-pass.md) | active |
 | 10 | 2026-12-17-smooth-facilitator-chrome | 2026-12-17 | Smooth facilitator chrome: off-path taps show a 2.8 s toast "Not part of this test. Try another option." over the facilitator bar (no bar wrap, no phone jump), Hide fades controls in place behind an eye-icon toggle, Sessions and scenario pick crossfade | [note](2026-12-17-smooth-facilitator-chrome.md) | active |
+| 11 | 2026-12-17-nova-token-mapping | 2026-12-17 | Nova design system: Nuxt UI token names in :root and everywhere, Nova button tokens (product shape, lg/sm, error outline), palette-only colours, Nova shadows/radii/durations, no Inter 500 | [note](2026-12-17-nova-token-mapping.md) | active |
 
 Status values: `active` (reapply after every export), `upstreamed` (now in the Claude source, skip it), `dropped` (no longer wanted, skip it).

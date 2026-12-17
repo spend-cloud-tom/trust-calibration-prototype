@@ -43,3 +43,7 @@ The facilitator bar felt janky. The "Not part of this path in the table: nothing
 
 ## Verify
 From a folder where `playwright` is installed: `node /home/tom/projects/trust-calibration-prototype/notes/checks/2026-12-17-smooth-facilitator-chrome.mjs`. You should see all PASS lines.
+
+## Later changes
+
+2026-12-17-nova-token-mapping builds on this change: it restyles `.fac button` and `.fac .show` with the Nova button sm tokens and widens `.fac` to 960px. Reapply this change first.
