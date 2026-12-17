@@ -1,0 +1,220 @@
+diff --git a/index.html b/index.html
+index 8ff7cd8..d9065aa 100644
+--- a/index.html
++++ b/index.html
+@@ -201,7 +201,7 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--ui-border-accente
+ .notif{position:absolute;top:8px;left:8px;right:8px;z-index:6;border:0;text-align:left;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,sans-serif;color:#000;background:#ededf0d9;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border-radius:24px;padding:12px 14px 18px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;box-shadow:inset 0 0 0 .5px #ffffff99,0 2px 6px #0a0a0a14,0 20px 44px -12px #0a0a0a66;animation:dn var(--ui-duration-slow) var(--ease-out);transition:transform var(--ui-duration-fast) var(--ease-out)}
+ .notif:active{transform:scale(.97)}
+ .notif::after{content:'';position:absolute;bottom:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#0000002e}
+-.notif .nh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;line-height:18px;color:#3c3c4399;letter-spacing:.02em;text-transform:uppercase}
++.notif .nh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;line-height:18px;color:#3c3c43cc;letter-spacing:.02em;text-transform:uppercase}
+ .notif .nh span:last-child{text-transform:none;letter-spacing:0}
+ .notif .nt{display:block;font-weight:600;font-size:15px;line-height:20px;margin-top:2px}
+ .notif .nb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:20px}
+@@ -324,7 +324,7 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--ui-border-accente
+ .rvw-t .chev{margin-left:auto;font-size:22px;transition:transform var(--ui-duration) var(--ease-out)}
+ .rvw-t[aria-expanded=true] .chev{transform:rotate(180deg)}
+ .rvw-h>span{padding:12px;font-weight:600;font-size:14px;line-height:20px;display:flex;align-items:center;gap:6px}
+-.rvw-h>div{padding:12px;font-weight:600;font-size:14px;line-height:20px;display:flex;align-items:center;gap:6px}
++.rvw-h>div{padding:12px;font-weight:600;font-size:14px;line-height:20px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+ .rvw-h .ms{font-size:18px}
+ .rvw-h .me{background:var(--ui-color-primary-50);color:var(--ui-color-primary-700)}.rvw-h .them{background:var(--ui-bg-muted);border-left:1px solid var(--ui-border-accented)}
+ .rvw-r{border-top:1px solid var(--ui-border-accented)}
+@@ -423,7 +423,7 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--ui-border-accente
+ .scr .subtle{background:var(--ui-bg-muted);border-color:#767b80;color:var(--ui-text)} /* team rule over DS: boundary meets WCAG 1.4.11 (3:1) */.scr .subtle:active{background:var(--ui-bg-secondary-soft)}
+ .scr .outline{background:var(--ui-bg);border-color:var(--ui-border-accented);color:#4e3e67}.scr .outline:active{background:var(--ui-bg-secondary-soft)}
+ .scr .ghost{background:none;color:var(--ui-text)}.scr .ghost:active{background:var(--ui-bg-secondary-soft)}
+-.scr .o-err{background:var(--ui-bg);border-color:#ffaea6;color:#b12534}.scr .o-err:active{background:#fff4f1}
++.scr .o-err{background:var(--ui-bg);border-color:var(--ui-border-error);color:#b12534}.scr .o-err:active{background:#fff4f1}
+ .scr .s-err{background:#db2a3d;color:var(--ui-text-inverted)}.scr .s-err:active{background:#b12534}
+ .scr .btn.link{min-height:44px;height:auto;padding:0 4px;color:var(--ui-text-link);text-decoration:underline}
+ .scr .btn:disabled{background:var(--ui-bg-muted);border-color:var(--ui-border);color:var(--ui-text-dimmed);transform:none}
+@@ -443,14 +443,15 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--ui-border-accente
+ .scr .badge{height:28px;padding:0 12px;font:600 14px/20px Inter,sans-serif}
+ .scr .badge .ms{font-size:16px}
+ /* Inputs: Text field / Textarea — white, 1px border/accented, radius lg (8), Inter 14, 14px side padding; label 13; focus = border/secondary + Focus/Input glow */
+-.scr textarea{min-height:112px;padding:12px 14px;font-size:14px;line-height:20px;border:1px solid var(--ui-border-accented);border-radius:var(--ui-radius-lg)}
+-.scr input[type=text]{height:44px;padding:0 14px;font-size:14px;border:1px solid var(--ui-border-accented);border-radius:var(--ui-radius-lg)}
++.scr textarea{min-height:112px;padding:12px 14px;font-size:14px;line-height:20px;border:1px solid #767b80;border-radius:var(--ui-radius-lg)}
++.scr input[type=text]{height:44px;padding:0 14px;font-size:14px;border:1px solid #767b80;border-radius:var(--ui-radius-lg)}
+ .scr textarea:focus,.scr input[type=text]:focus{border-color:var(--ui-focus-ring);box-shadow:0 0 0 3px #ac8bf340;outline:none}
+ .scr textarea::placeholder,.scr input::placeholder{color:var(--ui-text-muted)}
+ .scr label.fl{font-size:14px;line-height:20px;font-weight:600} /* team rule over DS: nothing below 14px */
+ .scr .rad input{accent-color:#27292b}
+ /* Focus/Ring: 2px purple/500 ring with 2px offset */
+ .scr :focus-visible{outline:2px solid var(--ui-focus-ring);outline-offset:2px}
++.scr [tabindex="-1"]:focus{outline:none}
+ /* Touch targets: nothing interactive under 44px */
+ .scr .rm{min-height:44px;margin:-12px 0 -10px}
+ /* Motion: ease-out; 80ms press, 240ms state changes, 480ms entrances (fade-and-rise 8px) */
+@@ -582,7 +583,7 @@ const reqCard = () => { const r = D.s1.req; return `<div class="card"><div class
+ const myCase = () => { const r = D.s1.req, P = photos().r, a = st.anim === 'mine'; return `<div class="scrim${a ? ' fade-in' : ''}"><section class="sheet fs" style="${a ? 'animation:up var(--ui-duration-slow) var(--ease-out)' : ''}" role="dialog" aria-modal="true" aria-labelledby="myt">
+   <div class="row between" style="padding-top:8px"><h2 class="h3" id="myt">Your case</h2><button class="ib" data-act="tog" data-arg="mine" aria-label="Close">${ic('close')}</button></div>
+   <div class="card soft" style="align-items:center;padding:16px">${machineSvg}</div>
+-  <div class="card">${dl([['Asset', `${r.asset} · ${r.no}`], ['Location', r.loc], ['Problem', r.prob], ['Reported', r.when], ['Status', `Linked to similar case ${match().id}`]])}</div>
++  <div class="card">${dl([['Asset', `${r.asset} · ${r.no}`], ['Location', r.loc], ['Problem', r.prob], ['Reported', r.when], ['Status', st.id === 'm2' && !(st.ui.k >= 1) ? 'Being checked by the agent' : `Linked to similar case ${match().id}`]])}</div>
+   <div class="col"><span class="lab2">Your photos</span><div class="ph">${P.map(p => `<span class="thumb"><img src="${p.src}" alt="${p.cap}"></span>`).join('')}</div></div>
+   </section></div>`; };
+ const caseCard = (c, short) => { const base = [['Asset', `${c.asset} · ${c.no}`], ['Location', c.loc]], more = [['Problem', c.prob], ['Reported', `${c.when} by ${c.by}`], ['Status', `${c.status} · ${c.sNote}`]];
+@@ -682,7 +683,7 @@ function s1CaseView() {
+     <div class="col" style="gap:4px"><h2 class="h3" id="rjt">Unlink your case?</h2><p class="muted" id="rjd">Your case will no longer be linked to similar case ${c.id} and will be handled on its own.</p></div>
+     <div class="col"><label class="fl" for="why">What’s different? <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="why" maxlength="500" data-in="why1" placeholder="For example: different machine" style="min-height:64px">${esc(st.ui.why1 || '')}</textarea></div>
+     <div class="row" style="gap:8px"><button class="btn subtle grow" style="padding:0 12px" data-act="rejCancel">Keep link</button><button class="btn solid grow" style="padding:0 12px" data-act="ulkStart">Unlink case</button></div></section></div>` : '';
+-  return bar('', {back:'go', arg:'m3', cancel:1}) + `<div class="body">
++  return bar('Similar case', {back:'go', arg:'m3', cancel:1}) + `<div class="body">
+   <div class="card"><div class="row between"><span class="h4">Similar case ${c.id}</span><span class="badge b-info">${c.status}</span></div>
+   <p>${c.prob}</p>${dl([['Asset', `${c.asset} · ${c.no}`], ['Location', c.loc], ['Reported', `${c.when} by ${c.by}`], ['Status', c.sNote], ['Next update', c.next]])}${thumbs('c')}</div>
+   <div class="col" style="gap:8px"><h2 class="h4">Linked cases · 1</h2>
+@@ -691,7 +692,7 @@ function s1CaseView() {
+   <button class="qi" data-act="off" style="flex-direction:row;align-items:center;gap:12px;padding:10px 12px;border-radius:12px"><span class="ms" style="font-size:22px;color:var(--ui-text-muted)" aria-hidden="true">attach_file</span><span class="grow"><span class="sm" style="font-weight:600;display:block">Video of the error</span><span class="sm muted">MP4 · 0:14</span></span><span class="ms" style="font-size:20px;color:var(--ui-text-muted)" aria-hidden="true">open_in_new</span></button>
+   <button class="btn subtle full" data-act="rejStart">${ic('link_off')}Unlink my case</button></div></div>
+   <div class="card agentcard" style="gap:10px">${agent('Linked by the agent')}<h2 class="h4">Why these were linked</h2><ul class="why-l">${why.map(([t, n]) => `<li>${ic('check_circle')}<div><div style="font-weight:600">${t}</div><div class="sm muted">${n}</div></div></li>`).join('')}</ul><button class="btn subtle full" data-act="tog" data-arg="cmpx">${ic('compare_arrows')}Compare side by side</button></div></div>${sheet}${dlg}${st.ui.ulk ? `<div class="dlg-s${st.anim === 'ulk' ? ' fade-in' : ''}"><section class="dlg dk${st.anim === 'ulk' ? ' pop' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="ulh" aria-describedby="uld">
+-    <div class="col" style="gap:4px"><h2 class="h3" id="ulh">Unlinking your case</h2><p id="uld">If you do nothing, your case is separated from similar case ${c.id} when the line is full. Tap Undo if this was a mistake.</p></div>
++    <div class="col" style="gap:4px"><h2 class="h3" id="ulh">Unlinking your case</h2><p id="uld">If you do nothing, your case is separated from similar case ${c.id} in 15 seconds. Tap Undo if this was a mistake.</p></div>
+     <div class="sbar" aria-hidden="true"><span style="animation-duration:${UJ}ms;animation-delay:-${(st.paused || Date.now()) - (st.ui.ujStart || Date.now())}ms;${st.paused ? 'animation-play-state:paused;' : ''}"></span></div>
+     <button class="btn dk-solid full" data-act="ulkUndo">Undo</button></section></div>` : ''}${lbx}`;
+ }
+@@ -773,7 +774,7 @@ const need = () => { const n = D.s2.need, [site, room] = n.loc.split(' · '), in
+ function s2Queue() {
+   const n = D.s2.need;
+   return bar('Requests') + `<div class="body"><h2 class="h2">Good ${st.p === 1 ? 'morning' : 'afternoon'}, Ilse</h2><p class="muted" style="margin-top:-12px">4 requests at your locations</p>
+-  <div class="ql"><button class="qi" data-act="go" data-arg="${st.ui.back || 'm3'}"><div class="row between"><span class="t">${n.asset} repair</span>${!st.ui.back ? `<span class="badge" style="background:var(--ui-bg-secondary);color:var(--ui-text)">${ic('auto_awesome')}<span style="position:absolute;left:-9999px">${AGENT}</span>Processing</span>` : st.ui.back !== 'm5' && st.ui.back !== 'm5a' ? '<span class="badge b-warn">Needs you</span>' : st.p === 1 || st.ui.back === 'm5a' ? '<span class="badge b-out">Ordered</span>' : '<span class="badge b-warn">Waiting</span>'}</div><span class="muted">${n.loc}</span><span class="sm muted">Reported ${D.s2.when[st.p].toLowerCase()} by ${n.by}</span></button>
++  <div class="ql"><button class="qi" data-act="go" data-arg="${st.ui.back || 'm3'}"><div class="row between"><span class="t">${n.asset} repair</span>${!st.ui.back ? `<span class="badge" style="background:var(--ui-bg-secondary);color:var(--ui-text)">${ic('auto_awesome')}<span style="position:absolute;left:-9999px">${AGENT}</span>Processing</span>` : st.ui.back === 'rjx' ? '<span class="badge b-info">Finding route</span>' : st.ui.back !== 'm5' && st.ui.back !== 'm5a' ? '<span class="badge b-warn">Needs you</span>' : st.p === 1 || st.ui.back === 'm5a' ? '<span class="badge b-out">Ordered</span>' : '<span class="badge b-warn">Waiting</span>'}</div><span class="muted">${n.loc}</span><span class="sm muted">Reported ${D.s2.when[st.p].toLowerCase()} by ${n.by}</span></button>
+   ${D.s2.queue.map(q => `<button class="qi" data-act="off"><div class="row between"><span class="t">${q.t}</span><span class="badge ${q.badge[0]}">${q.badge[1]}</span></div><span class="muted">${q.loc}</span><span class="sm muted">${q.meta}</span></button>`).join('')}</div></div>
+   ${st.ui.notif ? `<div class="nblur" aria-hidden="true"></div><button class="notif" data-act="go" data-arg="m3" aria-label="Notification from Elari: Approval needed. ${n.asset} at De Linde is broken. ${n.by} reported it. Tap to check the repair and approve it."><span class="appic" aria-hidden="true">e</span><span><span class="nh"><span>Elari</span><span>now</span></span><span class="nt">Approval needed</span><span class="nb">${n.asset} at De Linde is broken. ${n.by} reported it. Tap to check the repair and approve it.</span></span></button>` : ''}`;
+ }
+@@ -852,17 +853,26 @@ function s2RejDetails() {
+ }
+ function s2Rejected() {
+   const why = st.ui.rr != null ? RJR[+st.ui.rr] : 'No reason given', note = (st.ui.rjNote || '').trim();
+-  return bar('Repair approval', {back:'home'}) + `<div class="body"><div class="card"><div class="status"><span class="icn">${ic('restart_alt')}</span><div><p class="h3">Finding a new route</p></div></div>
++  return bar('Repair approval', {back:'home'}) + `<div class="body has-foot"><div class="card"><div class="status"><span class="icn">${ic('restart_alt')}</span><div><p class="h3">Finding a new route</p></div></div>
+   <div class="sep"></div>${dl([['Your reason', why]].concat(note ? [['Details', `“${esc(note)}”`]] : []))}
+-  <p class="row">${ic('notifications')}You’ll get a notification when the new route is ready.</p></div></div>`;
++  <p class="row">${ic('notifications')}You’ll get a notification when the new route is ready.</p></div>
++  <div class="foot"><button class="btn solid full" data-act="finish">Done</button></div></div>`;
+ }
+ function s2Done() {
+   /* Path 2 reuses this screen when the agent's suggested route is chosen: swap in that route's supplier and visit */
+   const two = st.p === 2 && st.ui.route, R2 = two ? D.s2.routes[st.ui.route] : null;
+   const sv = two ? {supplier:R2.supplier, visit:R2.visit} : D.s2.route;
+-  const tlx = two ? JSON.parse(JSON.stringify(D.s2.tl1).split('Hollander Techniek').join(R2.supplier).split('Expected today 14:00').join(`Expected ${R2.visit.toLowerCase()}`).split('"07:48"').join('"Yesterday 20:05"').split('RC-2024-087').join(R2.contract.split(',')[0]).split('You accepted the proposed route').join(st.ui.route === 'A' ? 'You chose the agent’s suggested route' : 'You chose a different route than the agent suggested')) : D.s2.tl1;
++  const R = D.s2.routes, rsn = (st.ui.why2 || '').trim();
++  const tlx = two ? [
++    {t:'Reported', who:D.s2.need.by, when:D.s2.when[2], why:'Washing machine B stops mid-cycle', s:'done'},
++    {t:'Routes compared', who:AGENT, when:'14:02', why:`Scores too close to call; suggested ${R.A.supplier}`, s:'done'},
++    {t:'Route chosen and approved', who:'You', when:'14:03', why:(st.ui.route === 'A' ? 'You chose the agent’s suggested route' : 'You chose a different route than the agent suggested') + (rsn ? `: “${esc(rsn)}”` : ''), s:'done'},
++    {t:'Ordered', who:AGENT, when:'Now', why:`Order sent to ${R2.supplier} on contract ${R2.contract.split(',')[0]}`, s:'cur'},
++    {t:'Done', who:R2.supplier, when:`Expected ${R2.visit.toLowerCase()}`, why:'Engineer visit to repair the machine', s:'next'},
++    {t:'Booked', who:AGENT, when:'After the visit', why:'Cost booked to the maintenance budget De Linde 2026', s:'next'}
++  ] : D.s2.tl1;
+   return bar(D.s2.need.asset, {back:'home'}) + `<div class="body has-foot"><div class="card"><div class="status"><span class="icn">${ic('shopping_cart')}</span><div><p class="h3">Approved, now being ordered</p></div></div>
+-  <p class="muted">Your approval moves the request on to the next step: the agent is ordering the repair from ${sv.supplier}. The engineer visit is planned for ${sv.visit.toLowerCase()}.</p>
++  <p class="muted noclamp">Your approval moves the request on to the next step: the agent is ordering the repair from ${sv.supplier}. The engineer visit is planned for ${sv.visit.toLowerCase()}.</p>
+   <div class="sep"></div><p class="row">${ic('check_circle')}You approved the route.</p><p class="row">${ic('notifications')}Maria Jansen has been notified.</p></div>
+   ${tlFold('tl', 'Timeline', tlx)}
+   <div class="foot"><button class="btn solid full" data-act="finish">Go to my approvals</button></div></div>`;
+@@ -901,7 +911,7 @@ function s2Compare() {
+    ${rows.map(r => `<span class="pick-r two${r.best === k ? ' best' : ''}"><span><span class="pk-l">${r.l}</span>${r.v(k)}${r.best === k ? '<span class="sr-l"> (better)</span>' : ''}</span></span>`).join('')}</label>`;
+   const score = `<div class="card" style="padding:4px 16px">${tog('score', 'How the agent scored them')}${st.ui.score ? rv('score', `<div class="col" style="gap:12px;padding-bottom:12px"><p class="sm muted">Each part is scored out of 25.</p>${R.A.parts.map((p, i) => `<div class="col" style="gap:2px"><span class="sm" style="font-weight:600">${p[0]}</span>${K.map(k => `<span class="row between sm"><span>${R[k].supplier}</span><b>${R[k].parts[i][1]} / 25</b></span>`).join('')}</div>`).join('')}<div class="sep"></div>${K.map(k => `<span class="row between"><span style="font-weight:600">${R[k].supplier}</span><b>${R[k].score} / 100</b></span>`).join('')}</div>`) : ''}</div>`;
+   return bar(D.s2.need.asset, {back:'go', arg:'m3'}) + `<div class="body">${agent()}
+-  <div class="col" style="gap:4px"><h2 class="h3">The agent couldn’t choose one best route</h2><p class="muted">Both suppliers have an active contract and fit the budget, and their scores are too close to call (${R.A.score} and ${R.B.score} of 100). ${R.A.supplier} knows this machine. ${R.B.supplier} is cheaper and can come sooner. The agent suggests ${R.A.supplier}, but you decide.</p></div>
++  <div class="col noclamp" style="gap:4px"><h2 class="h3">The agent couldn’t choose one best route</h2><p class="muted">Both suppliers have an active contract and fit the budget, and their scores are too close to call (${R.A.score} and ${R.B.score} of 100). ${R.A.supplier} knows this machine. ${R.B.supplier} is cheaper and can come sooner. The agent suggests ${R.A.supplier}, but you decide.</p></div>
+   <fieldset class="rc-g rc-v"><legend class="sr-l">Choose a route</legend>${card('A')}${card('B')}</fieldset>
+   <p class="sm muted" style="margin-top:-8px">Green marks the better value on each line.</p>
+   ${score}
+@@ -971,7 +981,7 @@ const P = {
+     {id:'m2', m:'Moment 2', time:'08:47', r:s1Checking, in:procRun},
+     {id:'m3', m:'Moment 3', time:'08:48', r:s1Checking},
+     {id:'m4', m:'Moment 4 (case page)', time:'08:49', r:s1CaseView},
+-    {id:'m5', m:'Moment 5 (unlinked: separate case)', time:'08:50', r:s1NewCase, extra:true},
++    {id:'m5', m:'Moment 5 (unlinked: separate case)', time:'08:50', r:s1NewCase, extra:true, prev:'m4'},
+     {id:'end', m:'Test complete', time:'08:50', r:sEnd, extra:true}
+   ],
+   '1-2': [
+@@ -988,9 +998,9 @@ const P = {
+     {id:'m3', m:'Moment 3 (case, agent checks done)', time:'07:52', r:s2CaseFirst},
+     {id:'m3r', m:'Moment 4 (suggested route)', time:'07:52', r:s2Proposal, in:() => { st.ui.k = 4; }},
+     {id:'m5', m:'Moment 5', time:'07:53', r:s2Done},
+-    {id:'acd', m:'Moment 4b (accept: details)', time:'07:53', r:s2AccDetails, extra:true},
+-    {id:'rjd', m:'Moment 4b (reject: reason)', time:'07:53', r:s2RejDetails, extra:true},
+-    {id:'rjx', m:'Moment 5 (rejected: new proposal)', time:'07:54', r:s2Rejected, extra:true},
++    {id:'acd', m:'Moment 4b (accept: details)', time:'07:53', r:s2AccDetails, extra:true, prev:'m3r'},
++    {id:'rjd', m:'Moment 4b (reject: reason)', time:'07:53', r:s2RejDetails, extra:true, prev:'m3r'},
++    {id:'rjx', m:'Moment 5 (rejected: new proposal)', time:'07:54', r:s2Rejected, extra:true, prev:'rjd'},
+     {id:'end', m:'Test complete', time:'07:54', r:sEnd, extra:true}
+   ],
+   '2-2': [
+@@ -1001,8 +1011,8 @@ const P = {
+     {id:'m3s', m:'Safety flag (not in the flow now)', time:'14:03', r:s2Safety, extra:true},
+     {id:'m4', m:'Safety hand-off (not in the flow now)', time:'14:04', r:s2Handover, in:startCd, extra:true},
+     {id:'m5', m:'Waiting for safety sign-off (not in the flow now)', time:'14:04', r:s2Waiting, in:startCd, extra:true},
+-    {id:'rjd', m:'Moment 4b (neither route: reason)', time:'14:03', r:s2RejDetails, extra:true},
+-    {id:'rjx', m:'Moment 5 (neither route: new route)', time:'14:04', r:s2Rejected, extra:true},
++    {id:'rjd', m:'Moment 4b (neither route: reason)', time:'14:03', r:s2RejDetails, extra:true, prev:'m3c'},
++    {id:'rjx', m:'Moment 5 (neither route: new route)', time:'14:04', r:s2Rejected, extra:true, prev:'rjd'},
+     {id:'end', m:'Test complete', time:'14:04', r:sEnd, extra:true}
+   ]
+ };
+@@ -1016,7 +1026,7 @@ function tick(n, next) { st.ui.k = 0; const step = () => { st.ui.k++; st.anim =
+ const OV = [s1Match, s2Handover]; // screens that open a sheet over the previous screen
+ const path = () => P[`${st.s}-${st.p}`];
+ const scr = () => path().find(x => x.id === st.id);
+-function go(id) { clear(); st.id = id; toast(); const s = scr(); st.ui.lb = null; st.ui.mine = false; if (id !== 'm4') st.ui.rej = false; if (s.in === startConfirm) st.ui.cfStart = Date.now(); st.enter = OV.includes(s.r) ? 'ov' : 'pg'; if (s.id === 'm2' || s.id === 'm2r') { st.ui.k = 0; st.ui.pi = 0; } if (st.s === 1 && !['m0', 'm1', 'm2'].includes(s.id)) st.ui.k = 1; if (s.r === s2CaseFirst) st.ui.k = 4; render(); if (s.in) s.in(); const sc = document.querySelector('.body'); if (sc) sc.scrollTop = 0; }
++function go(id) { const fromPhone = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('.scr')); clear(); st.id = id; toast(); const s = scr(); st.ui.lb = null; st.ui.mine = false; if (id !== 'm4') st.ui.rej = false; if (s.in === startConfirm) st.ui.cfStart = Date.now(); st.enter = OV.includes(s.r) ? 'ov' : 'pg'; if (s.id === 'm2' || s.id === 'm2r') { st.ui.k = 0; st.ui.pi = 0; } if (st.s === 1 && !['m0', 'm1', 'm2'].includes(s.id)) st.ui.k = 1; if (s.r === s2CaseFirst) st.ui.k = 4; render(); if (s.in) s.in(); const sc = document.querySelector('.body'); if (sc) sc.scrollTop = 0; if (fromPhone && !document.querySelector('.scr [aria-modal=true]')) { const h = document.querySelector('.scr .bar h1, .scr .end h2'); if (h && h.textContent.trim()) { h.tabIndex = -1; h.focus({preventScroll: true}); } } }
+ /* a new session, path or restart always begins running: a facilitator pause from the previous run doesn't carry over */
+ function start(s, p) { clear(); st.paused = false; st.pend = []; st.autoPaused = false; st.view = 'proto'; st.s = s; st.p = p; st.ui = {}; go(path()[0].id); }
+ 
+@@ -1024,7 +1034,7 @@ function start(s, p) { clear(); st.paused = false; st.pend = []; st.autoPaused =
+ function render() {
+   const app = document.getElementById('app');
+   if (st.view === 'select') {
+-    app.innerHTML = `<main class="sel"><h1>Select scenario</h1>${Object.keys(D).map((k, i) => `<button data-act="session" data-arg="${i + 1}">Scenario ${i + 1}</button>`).join('')}</main>`;
++    app.innerHTML = `<main class="sel"><h1>Select scenario</h1>${Object.keys(D).map((k, i) => `<button data-act="session" data-arg="${i + 1}">Scenario ${i + 1} · ${i ? 'Location manager' : 'Requester'}</button>`).join('')}</main>`;
+     return;
+   }
+   const s = scr(), label = `Scenario ${st.s} · ${PN[st.p]} · ${s.m}`;
+@@ -1038,7 +1048,7 @@ function render() {
+    <button data-act="restart">Restart</button><button data-act="sessions">Scenarios</button>
+    <button class="show" data-act="hide" aria-label="${st.hide ? 'Show controls' : 'Hide controls'}" title="${st.hide ? 'Show controls' : 'Hide controls'} (H)">${ic(st.hide ? 'visibility' : 'visibility_off')}</button></div>
+   <div class="phone-wrap"><div class="phone"><div class="scr" data-screen="${label}">
+-   <div class="sb"><span>${s.time}</span><span>${ic('signal_cellular_alt')}${ic('wifi')}${ic('battery_full')}</span></div>
++   <div class="sb"><span>${st.id === 'm1' && st.ui.back ? (path().find(x => x.id === st.ui.back) || s).time : s.time}</span><span>${ic('signal_cellular_alt')}${ic('wifi')}${ic('battery_full')}</span></div>
+    <div class="view${st.enter ? ' enter-' + st.enter : ''}">${s.r()}${st.ui.cx ? cxDlg() : ''}</div><div class="home"></div></div></div></div></div>`;
+   keepCodes(app.querySelector('.scr'));
+   fit(); clampLong();
+@@ -1084,7 +1094,7 @@ function fit() {
+ /* any paragraph in the phone that runs past three lines gets clamped to two, with Read more to open it (confirmation dialogs are left whole) */
+ function clampLong() {
+   document.querySelectorAll('.scr .body p, .scr .sheet p').forEach(p => {
+-    if (p.closest('button, .notif, .snack, .lb, .end, .dlg, .tk') || /\b(h2|h3|h4|big|price|lab2|row)\b/.test(p.className)) return;
++    if (p.closest('button, .notif, .snack, .lb, .end, .dlg, .tk, .noclamp') || p.classList.contains('noclamp') || /\b(h2|h3|h4|big|price|lab2|row)\b/.test(p.className)) return;
+     const key = p.textContent.trim().slice(0, 80); if (!key) return;
+     const open = (st.ui.rm || []).includes(key);
+     const lh = parseFloat(getComputedStyle(p).lineHeight) || 20;
+@@ -1113,7 +1123,7 @@ const A = {
+     else { const p = st.pend, gap = Date.now() - st.paused; st.paused = false; st.pend = []; if (st.ui.dl) st.ui.dl += gap; if (st.ui.cfStart) st.ui.cfStart += gap; if (st.ui.ujStart) st.ui.ujStart += gap; p.forEach(x => later(x.ms, x.fn)); }
+     render();
+   },
+-  step: a => { const L = path().filter(x => !x.extra); let i = L.findIndex(x => x.id === st.id); if (i < 0) i = L.length - 1; const j = Math.max(0, Math.min(L.length - 1, i + +a)); if (L[j].id === 'm3' && st.s === 2) st.ui.k = 4; go(L[j].id); },
++  step: a => { const cur = scr(); if (cur.extra && (+a > 0 ? cur.id !== 'end' : cur.prev)) { go(+a > 0 ? 'end' : cur.prev); return; } const L = path().filter(x => !x.extra); let i = L.findIndex(x => x.id === st.id); if (i < 0) i = L.length - 1; const j = Math.max(0, Math.min(L.length - 1, i + +a)); if (L[j].id === 'm3' && st.s === 2) st.ui.k = 4; go(L[j].id); },
+   go: a => go(a),
+   rmOpen: a => { (st.ui.rm = st.ui.rm || []).push(a); render(); },
+   rmClose: a => { st.ui.rm = (st.ui.rm || []).filter(x => x !== a); render(); },
+@@ -1159,12 +1169,13 @@ document.addEventListener('input', e => {
+   if (rb && k === 'why1') rb.disabled = !st.ui.why1.trim();
+ });
+ document.addEventListener('keydown', e => {
+-  if (e.key === 'Escape' && st.view === 'proto') { if (st.ui.cx) { A.cancelKeep(); return; } if (st.ui.dec) { A.decUndo(); return; } if (st.ui.cf2) { A.cf2Cancel(); return; } if (st.ui.ulk) { A.ulkUndo(); return; } if (st.ui.lb) { A.lbClose(); return; } if (st.ui.rej && st.id === 'm4') { A.rejCancel(); return; } if (st.ui.rsn) { A.rsnClose(); return; } if (st.ui.mine) { A.tog('mine'); return; } if (st.ui.cmpx) { A.tog('cmpx'); return; } if (scr().r === s2Handover) { go('m3s'); return; } }
++  if (e.key === 'Escape' && st.view === 'proto') { if (st.ui.cx) { A.cancelKeep(); return; } if (st.ui.dec) { A.decUndo(); return; } if (st.ui.cf2) { A.cf2Cancel(); return; } if (st.ui.ulk) { A.ulkUndo(); return; } if (st.ui.lb) { A.lbClose(); return; } if (st.ui.rej && st.id === 'm4') { A.rejCancel(); return; } if (st.ui.rsn) { A.rsnClose(); return; } if (st.ui.mine) { A.tog('mine'); return; } if (st.ui.cmpx) { A.tog('cmpx'); return; } if (st.ui.rq) { A.tog('rq'); return; } if (scr().r === s2Handover) { go('m3s'); return; } }
+   if (st.view !== 'proto' || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+   if (e.key === 'h' || e.key === 'H') A.hide();
+   if (e.key === 'p' || e.key === 'P') A.pause();
+-  if (e.key === 'ArrowRight') A.step(1);
+-  if (e.key === 'ArrowLeft') A.step(-1);
++  const ctl = e.target.closest && e.target.closest('.scr') && e.target.matches('button,a,label,input,select,textarea,[role=radio]'); // arrows on a phone control never step screens past a confirm
++  if (e.key === 'ArrowRight' && !ctl) A.step(1);
++  if (e.key === 'ArrowLeft' && !ctl) A.step(-1);
+ });
+ document.addEventListener('visibilitychange', () => {
+   if (st.view !== 'proto') return;

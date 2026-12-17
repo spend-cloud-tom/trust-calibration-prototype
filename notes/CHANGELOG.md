@@ -20,5 +20,6 @@
 | 11 | 2026-12-17-nova-token-mapping | 2026-12-17 | Nova design system: Nuxt UI token names in :root and everywhere, Nova button tokens (product shape, lg/sm, error outline), palette-only colours, Nova shadows/radii/durations, no Inter 500 | [note](2026-12-17-nova-token-mapping.md) | active |
 | 12 | 2026-12-17-ticker-no-overlap | 2026-12-17 | Agent ticker (Scenario 1 Moment 2): old step fades out before the new one rises in, no overlapping text; box grows instead of clipping a step that wraps further | [note](2026-12-17-ticker-no-overlap.md) | active |
 | 13 | 2026-12-17-action-named-confirms | 2026-12-17 | Confirm buttons name their action ("Approve route" / "Reject route"); unlink dialog says what happens if you do nothing | [note](2026-12-17-action-named-confirms.md) | active |
+| 14 | 2026-12-17-critique-fixes | 2026-12-17 | Critique fixes: no link spoiler in Moment 2, arrows never skip a confirm, Path 2 timeline credits the participant, decision text unclamped, sane Prev/Next on extra screens, "Finding route" badge, Done after reject, focus to screen title, 3:1 borders, Escape closes Reported problem, scenario role labels | [note](2026-12-17-critique-fixes.md) | active |
 
 Status values: `active` (reapply after every export), `upstreamed` (now in the Claude source, skip it), `dropped` (no longer wanted, skip it).
