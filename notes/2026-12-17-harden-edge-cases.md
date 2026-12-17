@@ -96,3 +96,7 @@ Script:
 ## Verify
 
 From a folder where `playwright` is installed, run `node <repo>/notes/checks/2026-12-17-harden-edge-cases.mjs`. It must print `All checks passed`. Also run the moment3-hold-timer check, since this change builds on it.
+
+## Reapplied on the export of 2026-12-17
+
+Reapplied by hand. Differences: everything that read `st.frozeAt` reads `st.paused` (no hold timer any more). Escape also closes the reason sheet (`st.ui.rsn`) and the Scenario 1 "Compare side by side" sheet (`st.ui.cmpx`). `go()` resets `st.ui.mine`. The check was rewritten for the new Scenario 1 flow (case page `m4`, Unlink dialog, Moment 1 auto-advance).

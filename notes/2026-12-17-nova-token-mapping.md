@@ -56,3 +56,7 @@ The first version's duration swap also rewrote the token definitions in `:root` 
 ## Later changes
 
 2026-12-17-ticker-no-overlap builds on this change (uses its motion tokens, adds `--ease-in`). Reapply this change first.
+
+## Reapplied on the export of 2026-12-17
+
+The transform script applied as it was. New step at the end of the script: the export added an "Elari design system alignment" block with `--ds-*` tokens. The script deletes that `:root` and maps each `var(--ds-…)` onto the Nova `--ui-*` name. It keeps the export's own team rule (subtle button border `#767b80`, WCAG 1.4.11). The check tests the error outline button on Scenario 2's route screen (`m3r`).

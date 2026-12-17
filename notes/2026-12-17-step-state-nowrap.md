@@ -25,3 +25,7 @@ Found in a polish pass. In Scenario 1, Moment 2, "View status" opened, the state
 
 ## Verify
 From a folder with `playwright` installed (e.g. `~/projects/mvp-workshop`): `node /home/tom/projects/trust-calibration-prototype/notes/checks/2026-12-17-step-state-nowrap.mjs` — all lines PASS.
+
+## Reapplied on the export of 2026-12-17
+
+Patch applied as it was. The check now opens the safety flag screen with `go('m3s')`, because that screen is facilitator-only in this export.

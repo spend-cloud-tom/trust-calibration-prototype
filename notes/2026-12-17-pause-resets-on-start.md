@@ -26,3 +26,7 @@ Also in this change (notes only, not the prototype): the checks for 2026-12-17-m
 
 ## Verify
 From a folder with `playwright` installed: `node /home/tom/projects/trust-calibration-prototype/notes/checks/2026-12-17-pause-resets-on-start.mjs`. Expect `All checks passed`. It fails on a build without the fix.
+
+## Reapplied on the export of 2026-12-17
+
+Reapplied by hand: `start()` resets `st.paused`, `st.pend` and `st.autoPaused` (no `hold`/`frozeAt` any more).

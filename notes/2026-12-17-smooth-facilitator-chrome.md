@@ -47,3 +47,7 @@ From a folder where `playwright` is installed: `node /home/tom/projects/trust-ca
 ## Later changes
 
 2026-12-17-nova-token-mapping builds on this change: it restyles `.fac button` and `.fac .show` with the Nova button sm tokens and widens `.fac` to 960px. Reapply this change first.
+
+## Reapplied on the export of 2026-12-17
+
+Reapplied with a 3-way merge. The export renamed the Sessions button "Scenarios" and the label stays. All checks now use `[data-act=sessions]`.

@@ -25,3 +25,7 @@ On Scenario 1 Moment 3 (duplicate check result), the "Open case SR-…" toggle w
 
 ## Verify
 From a folder with `playwright` installed (e.g. `~/projects/mvp-workshop`): `node /home/tom/projects/trust-calibration-prototype/notes/checks/2026-12-17-flatten-found-case.mjs` — all lines PASS.
+
+## Reapplied on the export of 2026-12-17
+
+Not reapplied. `.found` only renders in the done branch of `s1Checking`, which the export replaced with `s1Success`. Suggested status: `dropped`.

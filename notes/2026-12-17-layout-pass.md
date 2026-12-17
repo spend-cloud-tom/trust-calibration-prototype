@@ -46,3 +46,7 @@ A layout review of all screens found:
 
 ## Verify
 From a folder with `playwright` installed (e.g. `~/projects/mvp-workshop`): `node /home/tom/projects/trust-calibration-prototype/notes/checks/2026-12-17-layout-pass.mjs` — all lines PASS.
+
+## Reapplied on the export of 2026-12-17
+
+Reapplied with a 3-way merge. Scenario 1 Moment 5 (separate case) is a new screen without Request details / Audit trail, so `.grp` is in the CSS but unused. The `.ql` list wrapper and `keepCodes()` are in. The check was updated to match.

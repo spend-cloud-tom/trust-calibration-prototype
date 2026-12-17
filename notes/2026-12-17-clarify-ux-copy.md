@@ -64,3 +64,7 @@ Expected: no text wraps to an orphan word inside the 390 px screen.
 
 ## Later changes
 The `['Order', …]` row in Path 2 Moment 5 is removed again by 2026-12-17-distill-repeats (reapplied after this change).
+
+## Reapplied on the export of 2026-12-17
+
+Partly reapplied. The export rewrote most of this copy itself, and several strings sit in functions that are no longer on any path (`s1Compare`, `s1Linked`, the done branch of `s1Checking`). Applied: "Hand off the safety check" (`s2Safety`) and `${S.role}` under the expert (`s2Waiting`). Not applied on purpose: the Path 2 "Confirm" button (the 2026-12-17 research notes ask for a call to action that asks the user to choose, which is still open) and "Policy Agent notified…" (the notes ask to drop "policy agent" from the copy).

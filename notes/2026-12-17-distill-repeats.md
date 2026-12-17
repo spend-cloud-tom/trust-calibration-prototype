@@ -33,3 +33,7 @@ A distill pass found seven places where a screen said the same thing twice, or c
 
 ## Verify
 From a folder with `playwright` installed (e.g. `~/projects/mvp-workshop`): `node /home/tom/projects/trust-calibration-prototype/notes/checks/2026-12-17-distill-repeats.mjs` — all lines PASS.
+
+## Reapplied on the export of 2026-12-17
+
+Partly reapplied by hand. Applied: start-screen eyebrow, "Details" text on the checks toggle (`s2Proposal`), one safety paragraph (`s2Safety`), no Fulfilment row in `s2Waiting` (that row replaced the Order row). Skipped: `caseCard` and both Scenario 1 Moment 5 screens (`caseCard` only renders in functions that are no longer on a path), and the "Proposal" label (the export removed it). The check was rewritten.

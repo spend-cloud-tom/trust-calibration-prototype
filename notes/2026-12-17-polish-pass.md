@@ -38,3 +38,7 @@ A polish pass over every moment of both scenarios found four small defects:
 
 ## Verify
 `node notes/checks/2026-12-17-polish-pass.mjs` from a folder where `playwright` is installed. Selection colour: select any text by hand, it should be lilac.
+
+## Reapplied on the export of 2026-12-17
+
+Partly reapplied by hand. Applied: facilitator chevron icons + hover, `::selection`, caret. Skipped: the supplier subgrid (cards are now stacked with `.rc-v`) and the `today 08:47` nowrap (that line is gone). The check was rewritten.

@@ -36,3 +36,7 @@ Scenario 1, path 1, Moment 2: the steps in the "Agent is working" ticker ("Looki
 
 ## Verify
 `cd <folder with playwright> && node /home/tom/projects/trust-calibration-prototype/notes/checks/2026-12-17-ticker-no-overlap.mjs` (about 12 s, real time). All lines PASS.
+
+## Reapplied on the export of 2026-12-17
+
+Reapplied with a 3-way merge. The export added `.scr .tk-i.in,.scr .tk-i.out{animation-duration:var(--ds-slow)}`, which made the old step leave in 0.48 s, so it overlapped the new one again. That rule now covers `.tk-i.in` only.
