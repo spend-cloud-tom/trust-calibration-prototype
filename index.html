@@ -450,8 +450,8 @@ const myCase = () => { const r = D.s1.req, P = photos().r, a = st.anim === 'mine
   <div class="card">${dl([['Asset', `${r.asset} · ${r.no}`], ['Location', r.loc], ['Problem', r.prob], ['Reported', r.when], ['Status', `Possible match with case ${match().id}`]])}</div>
   <div class="col"><span class="lab2">Your photos</span><div class="ph">${P.map(p => `<span class="thumb"><img src="${p.src}" alt="${p.cap}"></span>`).join('')}</div></div>
   </section></div>`; };
-const caseCard = (c, short) => { const base = [['Asset', `${c.asset} · ${c.no}`], ['Location', c.loc]], more = [['Problem', c.prob], ['Reported', `${c.when} by ${c.by}`], ['Status', `${c.status} · ${c.sNote}`]];
-  return `<div class="card"><div class="row between"><span class="h4">Open case ${c.id}</span><span class="badge b-info">${c.status}</span></div>${short ? dl(base) : st.anim === 'full' ? dl(base) + `<div class="rv">${dl(more)}</div>` : dl(base.concat(more))}</div>`; };
+const caseCard = (c, short) => { const base = [['Asset', `${c.asset} · ${c.no}`], ['Location', c.loc]], more = [['Problem', c.prob], ['Reported', `${c.when} by ${c.by}`]];
+  return `<div class="card"><span class="h4">Open case ${c.id}</span>${short ? dl(base) : st.anim === 'full' ? dl(base) + `<div class="rv">${dl(more)}</div>` : dl(base.concat(more))}</div>`; };
 
 const machineSvg = `<svg viewBox="0 0 220 260" width="190" height="225" role="img" aria-label="Front-loading washing machine showing error F24, with water left in the drum">
   <defs><clipPath id="drum"><circle cx="110" cy="150" r="44"/></clipPath></defs>
@@ -477,7 +477,7 @@ function s1Start() {
   const r = D.s1.req;
   return bar('Report a problem') + `<div class="body has-foot">
   <div class="card soft" style="align-items:center;padding:24px 16px">${machineSvg}</div>
-  <div class="col" style="gap:4px"><p class="lab2">You’re about to submit</p><h2 class="h2">${r.prob}</h2></div>
+  <h2 class="h2">${r.prob}</h2>
   <div class="sep"></div>
   ${dl([['Asset', `${r.asset} · ${r.no}`], ['Location', r.loc]])}
   <div class="foot"><button class="btn solid full" data-act="go" data-arg="m1">Submit request</button></div></div>`;
@@ -593,7 +593,7 @@ function s1NewCase() {
   <p class="h3">Match removed, new case created</p>
   <p class="muted">Your request is no longer linked to ${c.id}. It continues as case ${d.newCase} for washing machine B.</p></div>
   <div class="card"><div class="status"><span class="icn">${ic('engineering')}</span><div><p class="h3">Engineer arrives today 14:00</p></div></div>
-  <div class="sep"></div><div class="lab2">Approved route</div>${dl([['Supplier', d.route.supplier], ['Repair', d.route.repair], ['Visit', d.route.visit], ['Approved by', `${d.route.approver}, ${d.route.at}`]])}</div>
+  <div class="sep"></div><div class="lab2">Approved route</div>${dl([['Supplier', d.route.supplier], ['Repair', d.route.repair], ['Approved by', `${d.route.approver}, ${d.route.at}`]])}</div>
   ${tlFold('tl', `Case ${d.newCase}`, d.tl)}
   <div class="card grp">${tog('det', 'Request details')}${st.ui.det ? rv('det', '<div class="pane">' + dl([['Asset', `${d.req.asset} · ${d.req.no}`], ['Location', d.req.loc], ['Problem', d.req.prob], ['Reported', d.req.when]]) + '</div>') : ''}<div class="sep"></div>${tog('aud', `Audit trail · ${d.audit}`)}${st.ui.aud ? rv('aud', `<ul class="log pane">
    <li><span class="tm">08:52</span><span><b>You</b> rejected the link to case ${c.id}. Reason: “${esc(st.ui.why1 || 'No reason given')}”</span></li>
@@ -627,11 +627,11 @@ function s2Progress() {
 function s2Proposal() {
   const r = D.s2.route;
   return s2Progress() + `<div class="scrim"><section class="sheet has-foot" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="grab"></div>
-  <div class="row between">${agent()}<span class="sm muted">Proposal</span></div>
+  ${agent()}
   <div class="col" style="gap:2px"><h2 class="h3" id="pt">Repair washing machine B</h2><p class="sm muted">De Linde · stops mid-cycle, error F24</p></div>
   <div class="card soft"><div class="row between" style="align-items:flex-start;gap:12px"><div><p class="h4">${r.supplier}</p><p class="sm muted">${r.repair}</p></div><p class="price nw">${r.cost}</p></div>
   <div class="sep"></div><div class="row" style="align-items:flex-start;gap:12px"><div class="grow"><p class="lab2">Visit</p><p style="font-weight:600">${r.visit}</p></div><div class="grow"><p class="lab2">Budget left afterwards</p><p style="font-weight:600">${r.left} <span class="sm muted" style="font-weight:400">of ${r.of}</span></p></div></div></div>
-  <div class="card" style="padding:4px 16px">${tog('chk', `<span class="row">${ic('verified')}5 checks passed</span>`, `<span class="sm muted" style="font-weight:400;margin-left:auto;margin-right:4px">Details</span>`)}${st.ui.chk ? rv('chk', `<div class="col" style="gap:12px;padding-bottom:12px">${dl([['Contract', r.contract], ['Payment', r.pay]])}<ul class="steps">${D.s2.passed.map(x => `<li class="st-done"><span class="ico">${ic('check')}</span><div><div class="t">${x.t}</div><div class="n">Source: ${x.src}</div></div></li>`).join('')}</ul><p class="row sm muted">${ic('history')}${D.s2.track}</p></div>`) : ''}</div>
+  <div class="card" style="padding:4px 16px">${tog('chk', `<span class="row">${ic('verified')}5 checks passed</span>`)}${st.ui.chk ? rv('chk', `<div class="col" style="gap:12px;padding-bottom:12px">${dl([['Contract', r.contract], ['Payment', r.pay]])}<ul class="steps">${D.s2.passed.map(x => `<li class="st-done"><span class="ico">${ic('check')}</span><div><div class="t">${x.t}</div><div class="n">Source: ${x.src}</div></div></li>`).join('')}</ul><p class="row sm muted">${ic('history')}${D.s2.track}</p></div>`) : ''}</div>
   <div class="foot"><button class="btn solid full" data-act="go" data-arg="m5">Accept proposal</button>
   <button class="btn subtle full" data-act="off">Edit proposal</button>
   <div class="row" style="gap:8px"><button class="btn subtle grow" style="padding:0 12px" data-act="off">Ask a question</button><button class="btn o-err grow" style="padding:0 12px" data-act="off">Reject proposal</button></div></div>
@@ -670,8 +670,7 @@ function s2Safety() {
   const S = D.s2.safety;
   return bar(D.s2.need.asset, {back:'home'}) + `<div class="body"><div class="card">${agent()}
   <p class="h3">Safety check can’t be confirmed</p>
-  <p>Route changed to ${D.s2.routes.B.supplier}. I can’t confirm that the earlier safety check for washing machine B still applies.</p>
-  <p class="muted">The last safety check (${S.last}) was signed off for repairs by ${D.s2.routes.A.supplier}. It doesn’t say whether it covers a repair by ${D.s2.routes.B.supplier}.</p>
+  <p>Route changed to ${D.s2.routes.B.supplier}. The last safety check (${S.last}) was signed off for repairs by ${D.s2.routes.A.supplier}. It doesn’t say whether it covers a repair by ${D.s2.routes.B.supplier}.</p>
   ${steps(s2Checks(D.s2.rerun, 3, true))}</div>
   <div class="card soft"><p>This needs sign-off from the person responsible for technical safety at De Linde.</p>
   <button class="btn solid full" data-act="go" data-arg="m4">Hand off the safety check</button></div></div>`;
@@ -707,7 +706,7 @@ function s2Waiting() {
   <div class="card"><div class="row between"><p class="h4">Safety sign-off</p><span class="badge b-warn">Waiting</span></div>
   <div class="row"><span class="av">${S.initials}</span><div><p style="font-weight:600">${S.expert}</p><p class="sm muted">${S.role}</p></div></div>
   <div><p class="lab2">Time left in the 24-hour window</p><p class="big cd" data-cd>${cdText()}</p></div>
-  ${dl([['Reminder', `To ${S.expert.split(' ')[0]}, ${S.remind.toLowerCase()}`], ['Escalation', `To ${S.esc}, ${S.escAt.toLowerCase()}`], ['Order', `To ${B.supplier} after sign-off`]])}</div>
+  ${dl([['Reminder', `To ${S.expert.split(' ')[0]}, ${S.remind.toLowerCase()}`], ['Escalation', `To ${S.esc}, ${S.escAt.toLowerCase()}`]])}</div>
   ${tlFold('tl', 'Timeline', list)}</div>`;
 }
 

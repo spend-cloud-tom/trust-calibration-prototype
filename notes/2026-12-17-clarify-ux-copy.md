@@ -61,3 +61,6 @@ Manual (copy only). Open `index.html`, press Pause, then step with ▶:
 3. Scenario 2 · Path 1 Moment 3–4: "Accept proposal". Path 2 Moment 3: "Repaired it 2×" / "No history" on one line each, "(optional)" on the label, "Confirm supplier".
 4. Scenario 2 · Path 1 Moment 1 (not paused): the notification reads "…repair request for washing machine B at De Linde." with a capital B.
 Expected: no text wraps to an orphan word inside the 390 px screen.
+
+## Later changes
+The `['Order', …]` row in Path 2 Moment 5 is removed again by 2026-12-17-distill-repeats (reapplied after this change).

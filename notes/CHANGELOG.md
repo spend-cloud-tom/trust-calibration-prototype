@@ -13,5 +13,6 @@
 | 4 | 2026-12-17-pause-resets-on-start | 2026-12-17 | Sessions, path switch and Restart start unpaused; a facilitator pause no longer carries over into the next run | [note](2026-12-17-pause-resets-on-start.md) | active |
 | 5 | 2026-12-17-layout-pass | 2026-12-17 | Layout pass: codes and dates never split across lines, no "Status" eyebrow on status cards, Request details + Audit trail in one card, tighter request list with top-aligned badges | [note](2026-12-17-layout-pass.md) | active |
 | 6 | 2026-12-17-step-state-nowrap | 2026-12-17 | Step states ("Waiting", "Working", "Can’t confirm") stay on one line; the step title wraps instead | [note](2026-12-17-step-state-nowrap.md) | active |
+| 7 | 2026-12-17-distill-repeats | 2026-12-17 | Distill: each fact once per screen (no start eyebrow, no second case status, no Visit/Order repeats, no "Proposal"/"Details" labels, one safety-flag paragraph) | [note](2026-12-17-distill-repeats.md) | active |
 
 Status values: `active` (reapply after every export), `upstreamed` (now in the Claude source, skip it), `dropped` (no longer wanted, skip it).
