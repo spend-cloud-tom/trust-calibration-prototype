@@ -312,6 +312,7 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--line2);border-rad
 .snack p{font-size:14px;line-height:20px;font-weight:600}
 .snack .sbar{position:relative;height:4px;border-radius:2px;background:#ffffff2e;overflow:hidden}
 .snack .sbar span{position:absolute;top:0;left:0;bottom:0;width:0;background:var(--lilac);animation:cfill 30s linear forwards}
+.snack.held{z-index:6;top:auto;bottom:28px;left:12px;right:12px;border-radius:12px}.view:has(.snack.held) .sheet{padding-bottom:128px}
 .snack.in{animation:snin .48s var(--ease)}.snack.out{animation:snout .4s var(--ease) forwards}
 @keyframes snin{from{opacity:0;transform:translateY(-16px)}}
 @keyframes snout{to{opacity:0;transform:translateY(-16px)}}
@@ -421,9 +422,13 @@ const rv = (key, html) => st.anim === key ? `<div class="rv">${html}</div>` : ht
 const tog = (key, label, extra = '') => `<button class="tog" data-act="tog" data-arg="${key}" aria-expanded="${!!st.ui[key]}">${label}${extra}<span class="ms chev" aria-hidden="true">expand_more</span></button>`;
 
 /* ---------- state ---------- */
-const st = {view:'select', s:1, p:1, id:null, ui:{}, timers:[], pend:[], paused:false, hide:false, msg:''};
-const later = (ms, fn) => { if (st.paused) { st.pend.push({fn, ms}); return; } const t = {fn, due: Date.now() + ms}; t.id = setTimeout(() => { st.timers = st.timers.filter(x => x !== t); fn(); }, ms); st.timers.push(t); };
-const clear = () => { st.timers.forEach(t => clearTimeout(t.id)); st.timers = []; st.pend = []; };
+const st = {view:'select', s:1, p:1, id:null, ui:{}, timers:[], pend:[], paused:false, hold:false, frozeAt:false, hide:false, msg:''};
+const later = (ms, fn) => { if (st.frozeAt) { st.pend.push({fn, ms}); return; } const t = {fn, due: Date.now() + ms}; t.id = setTimeout(() => { st.timers = st.timers.filter(x => x !== t); fn(); }, ms); st.timers.push(t); };
+const clear = () => { st.timers.forEach(t => clearTimeout(t.id)); st.timers = []; st.pend = []; if (st.hold) { st.hold = false; if (!st.paused) st.frozeAt = false; } };
+/* timers freeze while the facilitator pauses OR while the participant reads a sheet on Moment 3 (hold); frozeAt = when freezing began */
+function freeze() { if (st.frozeAt) return; const now = Date.now(); st.pend = st.timers.map(t => ({fn:t.fn, ms:Math.max(0, t.due - now)})); st.timers.forEach(t => clearTimeout(t.id)); st.timers = []; st.frozeAt = now; }
+function thaw() { if (!st.frozeAt || st.paused || st.hold) return; const p = st.pend, gap = Date.now() - st.frozeAt; st.frozeAt = false; st.pend = []; if (st.ui.dl) st.ui.dl += gap; if (st.ui.cfStart) st.ui.cfStart += gap; if (st.ui.ujStart) st.ui.ujStart += gap; p.forEach(x => later(x.ms, x.fn)); }
+function syncHold() { const want = st.view === 'proto' && st.id === 'm3' && !!st.ui.mine && !st.ui.snackOut; if (want && !st.hold) { freeze(); st.hold = Date.now(); } else if (!want && st.hold) { st.hold = false; thaw(); } }
 const match = () => D.s1.match[st.p];
 
 /* ---------- Scenario 1 (Requester) ---------- */
@@ -491,9 +496,9 @@ function sEnd() {
   <div class="end" role="status"><h2 class="big">Test complete</h2><p class="h3" style="color:var(--muted)">Thank you</p></div>`;
 }
 const CF = 30000;
-const cfText = () => { const s = Math.ceil(Math.max(0, CF - ((st.paused || Date.now()) - st.ui.cfStart)) / 1000); return `0:${String(s).padStart(2, '0')}`; };
+const cfText = () => { const s = Math.ceil(Math.max(0, CF - ((st.frozeAt || Date.now()) - st.ui.cfStart)) / 1000); return `0:${String(s).padStart(2, '0')}`; };
 function startConfirm() { if (!st.ui.cfStart) st.ui.cfStart = Date.now(); st.ui.snackOut = false; later(Math.max(0, CF - (Date.now() - st.ui.cfStart)), () => { st.ui.snackOut = true; render(); later(400, () => A.finish()); }); }
-const snack = () => { const el = (st.paused || Date.now()) - (st.ui.cfStart || Date.now()); return `<div class="snack${el < 600 && !st.ui.snackOut ? ' in' : ''}${st.ui.snackOut ? ' out' : ''}" role="status"><p>No need to do anything if the match is correct. This page will close automatically.</p><div class="sbar" aria-hidden="true"><span style="animation-delay:-${el}ms;${st.paused ? 'animation-play-state:paused;' : ''}"></span></div></div>`; };
+const snack = () => { const el = (st.frozeAt || Date.now()) - (st.ui.cfStart || Date.now()); return `<div class="snack${el < 600 && !st.ui.snackOut ? ' in' : ''}${st.ui.snackOut ? ' out' : ''}${st.ui.mine ? ' held' : ''}" role="status"><p>${st.ui.mine ? 'Paused while you view your request. This page closes automatically once you’re back.' : 'No need to do anything if the match is correct. This page will close automatically.'}</p><div class="sbar" aria-hidden="true"><span style="animation-delay:-${el}ms;${st.frozeAt ? 'animation-play-state:paused;' : ''}"></span></div></div>`; };
 function procRun() { st.ui.pi = 0; const n = PR().length; const step = () => { if (st.ui.pi < n - 1) { st.ui.pi++; st.anim = 'pi'; render(); later(1400, step); } else later(1000, () => { st.ui.k = 1; st.anim = 'k'; st.id = 'm3'; st.ui.cfStart = Date.now(); render(); startConfirm(); }); }; later(1400, step); }
 function s1Checking() {
   const done = st.ui.k >= 1, c = match(), fresh = st.anim === 'k', L = PR(), i = Math.min(st.ui.pi || 0, L.length - 1), moved = st.anim === 'pi';
@@ -531,7 +536,7 @@ const photos = () => { const r = D.s1.req, c = match(), by = `Case ${c.id} · ph
   c: [{src: phSrc('display', c.no), cap: 'Display showing error F24', by}, {src: phSrc('drum', c.no), cap: 'Machine stopped before the end of the cycle', by}]
 }; };
 const UJ = 15000;
-const ujText = () => { const s = Math.ceil(Math.max(0, UJ - ((st.paused || Date.now()) - (st.ui.ujStart || Date.now()))) / 1000); return `0:${String(s).padStart(2, '0')}`; };
+const ujText = () => { const s = Math.ceil(Math.max(0, UJ - ((st.frozeAt || Date.now()) - (st.ui.ujStart || Date.now()))) / 1000); return `0:${String(s).padStart(2, '0')}`; };
 function ujLoop() { document.querySelectorAll('[data-uj]').forEach(e => e.textContent = ujText()); later(250, ujLoop); }
 function s1Compare() {
   const r = D.s1.req, c = match(), at = c.when.replace(/^Today /, 'today at '), P = photos();
@@ -546,7 +551,7 @@ function s1Compare() {
   const lbx = st.ui.lb ? (() => { const p = P[st.ui.lb.s][st.ui.lb.i]; return `<div class="lb${st.anim === 'lb' ? ' fade-in' : ''}" role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="lb-top"><span class="sm">${p.by} · ${st.ui.lb.i + 1} of ${P[st.ui.lb.s].length}</span><button class="ib" data-act="lbClose" aria-label="Close photo">${ic('close')}</button></div><div class="lb-img"><img src="${p.src}" alt="${p.cap}"></div><div class="lb-nav"><button class="ib" data-act="lbNav" data-arg="-1" aria-label="Previous photo">${ic('chevron_left')}</button><button class="ib" data-act="lbNav" data-arg="1" aria-label="Next photo">${ic('chevron_right')}</button></div><p class="lb-cap">${p.cap}</p></div>`; })() : '';
   const dlg = st.ui.rej ? `<div class="dlg-s${st.anim === 'dlg' ? ' fade-in' : ''}"><section class="dlg dk${st.anim === 'dlg' ? ' pop' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="rjt" aria-describedby="rjd">
     <div class="col" style="gap:4px"><h2 class="h3" id="rjt">Reject this match?</h2><p id="rjd">Your request will be unlinked from case ${c.id} and continue as a new case. This happens automatically when the line is full.</p></div>
-    <div class="sbar" aria-hidden="true"><span style="animation-duration:${UJ}ms;animation-delay:-${(st.paused || Date.now()) - (st.ui.ujStart || Date.now())}ms;${st.paused ? 'animation-play-state:paused;' : ''}"></span></div>
+    <div class="sbar" aria-hidden="true"><span style="animation-duration:${UJ}ms;animation-delay:-${(st.frozeAt || Date.now()) - (st.ui.ujStart || Date.now())}ms;${st.frozeAt ? 'animation-play-state:paused;' : ''}"></span></div>
     <div class="row" style="gap:8px"><button class="btn dk-ghost grow" style="padding:0 12px" data-act="rejCancel">Keep match</button><button class="btn dk-solid grow" style="padding:0 12px" data-act="rejConfirm">Yes, reject</button></div></section></div>` : '';
   return bar('Review', {back:'go', arg:'m3', cancel:1}) + `<div class="body has-foot">
   <div class="col" style="gap:4px"><h2 class="h3">Is this the same problem?</h2><p class="muted">Check your report against case ${c.id}, reported by ${c.by} ${at}.</p></div>
@@ -661,7 +666,7 @@ function s2Safety() {
   <div class="card soft"><p>This needs sign-off from the person responsible for technical safety at De Linde.</p>
   <button class="btn solid full" data-act="go" data-arg="m4">Hand off</button></div></div>`;
 }
-const cdText = () => { const ms = Math.max(0, st.ui.dl - (st.paused || Date.now())), s = Math.floor(ms / 1000); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+const cdText = () => { const ms = Math.max(0, st.ui.dl - (st.frozeAt || Date.now())), s = Math.floor(ms / 1000); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 function s2Handover() {
   const S = D.s2.safety;
   return s2Safety() + `<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="ht"><div class="grab"></div>
@@ -741,7 +746,7 @@ function tick(n, next) { st.ui.k = 0; const step = () => { st.ui.k++; st.anim = 
 const OV = [s1Match, s2Proposal, s2Handover]; // screens that open a sheet over the previous screen
 const path = () => P[`${st.s}-${st.p}`];
 const scr = () => path().find(x => x.id === st.id);
-function go(id) { clear(); st.id = id; st.msg = ''; const s = scr(); st.ui.lb = null; if (id !== 'm4') st.ui.rej = false; if (s.in === startConfirm) st.ui.cfStart = Date.now(); st.enter = OV.includes(s.r) ? 'ov' : 'pg'; if (s.id === 'm2' || s.id === 'm2r') { st.ui.k = 0; st.ui.pi = 0; } if (st.s === 1 && !['m0', 'm1', 'm2'].includes(s.id)) st.ui.k = 1; render(); if (s.in) s.in(); const sc = document.querySelector('.body'); if (sc) sc.scrollTop = 0; }
+function go(id) { clear(); st.id = id; st.msg = ''; const s = scr(); st.ui.lb = null; st.ui.mine = false; if (id !== 'm4') st.ui.rej = false; if (s.in === startConfirm) st.ui.cfStart = Date.now(); st.enter = OV.includes(s.r) ? 'ov' : 'pg'; if (s.id === 'm2' || s.id === 'm2r') { st.ui.k = 0; st.ui.pi = 0; } if (st.s === 1 && !['m0', 'm1', 'm2'].includes(s.id)) st.ui.k = 1; render(); if (s.in) s.in(); const sc = document.querySelector('.body'); if (sc) sc.scrollTop = 0; }
 function start(s, p) { clear(); st.view = 'proto'; st.s = s; st.p = p; st.ui = {}; go(path()[0].id); }
 
 /* ---------- render ---------- */
@@ -751,6 +756,7 @@ function render() {
     app.innerHTML = `<main class="sel"><h1>Select scenario</h1>${Object.keys(D).map((k, i) => `<button data-act="session" data-arg="${i + 1}">Scenario ${i + 1}</button>`).join('')}</main>`;
     return;
   }
+  syncHold();
   const s = scr(), label = `Scenario ${st.s} · ${PN[st.p]} · ${s.m}`;
   const keepFocus = document.activeElement && document.activeElement.id;
   const scrollY = document.querySelector('.sheet') ? document.querySelector('.sheet').scrollTop : (document.querySelector('.body') || {}).scrollTop;
@@ -787,8 +793,8 @@ const A = {
   restart: () => start(st.s, st.p),
   hide: () => { st.hide = !st.hide; render(); },
   pause: () => {
-    if (!st.paused) { const now = Date.now(); st.pend = st.timers.map(t => ({fn:t.fn, ms:Math.max(0, t.due - now)})); st.timers.forEach(t => clearTimeout(t.id)); st.timers = []; st.paused = now; }
-    else { const p = st.pend, gap = Date.now() - st.paused; st.paused = false; st.pend = []; if (st.ui.dl) st.ui.dl += gap; if (st.ui.cfStart) st.ui.cfStart += gap; if (st.ui.ujStart) st.ui.ujStart += gap; p.forEach(x => later(x.ms, x.fn)); }
+    if (!st.paused) { freeze(); st.paused = Date.now(); }
+    else { st.paused = false; thaw(); }
     render();
   },
   step: a => { const L = path().filter(x => !x.extra); let i = L.findIndex(x => x.id === st.id); if (i < 0) i = L.length - 1; const j = Math.max(0, Math.min(L.length - 1, i + +a)); if (L[j].id === 'm3' && st.s === 2) st.ui.k = 4; go(L[j].id); },

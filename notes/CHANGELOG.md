@@ -1,0 +1,12 @@
+# Local changes to the prototype
+
+`index.html` is exported from Claude. A new export overwrites every change made here. This log lists every local change, oldest first, so the `reapply-changes` skill can put them back after an export.
+
+- Add a row with the `log-change` skill after every change.
+- After an export, run the `reapply-changes` skill. It works through this table top to bottom.
+
+| # | id | date | summary | note | status |
+|---|----|------|---------|------|--------|
+| 1 | 2026-12-17-moment3-hold-timer | 2026-12-17 | Moment 3 auto-close pauses while "See details of my case" is open; snackbar stays visible | [note](2026-12-17-moment3-hold-timer.md) | active |
+
+Status values: `active` (reapply after every export), `upstreamed` (now in the Claude source, skip it), `dropped` (no longer wanted, skip it).
