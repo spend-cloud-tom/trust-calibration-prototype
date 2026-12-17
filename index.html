@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust calibration prototype</title>
+<meta name="claude:search" content="A clickable mobile prototype shown in a phone frame, for a moderated user test. A facilitator picks a numbered session, then the participant taps through an agent's request and approval flow. Light interface with lilac agent labels, cards, timelines and bottom sheets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=Inter:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300,0,0&display=block">
+<style>
+:root{color-scheme:light;
+--ink:#27292b;--muted:#606467;--dim:#8a939c;--line:#e6e6e6;--line2:#d6d6d6;--bgm:#f4f4f4;
+--lilac:#ccb9ff;--lilac2:#ac8bf3;--lsoft:#f2e9ff;--l50:#faf6ff;--p5:#8a5fca;--p7:#4e3e67;
+--gsoft:#def7de;--gtext:#005923;--osoft:#ffe6d5;--otext:#af3000;--rsoft:#ffe4df;--rtext:#b12534;--r6:#db2a3d;--bsoft:#e4eeff;--btext:#385eb3;
+--ease:cubic-bezier(0.22,1,0.36,1)}
+*{box-sizing:border-box;min-width:0}
+/* Type scale (phone UI): body 16px/24px; secondary text 14px/20px; nothing in the app below 14px. Headings: 30/36, 24/32, 20/28, 16/24. */
+body{margin:0;background:#f4f4f4;color:var(--ink);font:16px/24px Inter,system-ui,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* phone UI: no hover states (touch has none); buttons show a pressed state on :active instead */
+:focus-visible{outline:2px solid var(--p5);outline-offset:2px}
+.ms{font-family:'Material Symbols Rounded';font-weight:300;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;flex:none}
+h1,h2,h3,p{margin:0}
+p,dd,.n,.why,.who{text-wrap:pretty}
+
+/* facilitator */
+.sel{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.sel h1{font:600 16px/24px Inter,sans-serif;color:var(--muted)}
+.sel button{width:240px;height:44px;border-radius:999px;border:1px solid var(--line2);background:#fff;font-weight:600;font-size:15px}
+.sel button:hover{background:var(--l50)}
+.stage{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+.fac{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--muted);max-width:760px}
+.fac .lab{font:600 12px/16px Inter,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.fac button{height:28px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:12px}
+.fac button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fac .msg{color:var(--otext);min-width:0}
+.fac.hidden>*:not(.show){display:none}
+.phone-wrap{flex:none}
+.phone{width:414px;height:868px;border-radius:56px;background:#131415;padding:12px;transform-origin:top center;box-shadow:0 24px 48px -16px #0a0a0a29}
+.scr{position:relative;width:390px;height:844px;border-radius:44px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.sb{height:47px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-weight:600;font-size:15px}
+.sb .ms{font-size:18px;margin-left:3px}
+.home{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:9}
+
+/* app */
+.view{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+.bar{height:56px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px;border-bottom:1px solid var(--line)}
+.bar h1{flex:1;font:600 16px/24px 'Bricolage Grotesque',sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border-radius:999px;border:0;background:none;display:grid;place-items:center;flex:none}
+.ib:active{background:var(--lsoft)}.ib .ms{font-size:24px}
+.ib-sp{width:44px;flex:none}
+/* Cancel request: always top-right in the requester flow, away from the thumb zone and the primary actions at the bottom */
+.bar.has-cancel h1{text-align:left}.bar.has-cancel>h1:first-child{padding-left:12px}
+.bar-cancel{height:44px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--rtext);font-weight:600;font-size:14px;line-height:20px;white-space:nowrap;flex:none}.bar-cancel:active{background:#fff4f1}
+.body{flex:1;overflow-y:auto;padding:16px 20px 40px;display:flex;flex-direction:column;gap:16px}
+.h2{font:600 24px/32px 'Bricolage Grotesque',sans-serif;letter-spacing:-.025em}
+.h3{font:600 20px/28px 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em}
+.h4{font:600 16px/24px 'Bricolage Grotesque',sans-serif}
+.muted{color:var(--muted)}.sm{font-size:14px;line-height:20px}
+.lab2{font-size:14px;line-height:20px;color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.card.soft{background:var(--bgm);border-color:var(--line)}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:8px}
+.wrap{flex-wrap:wrap}
+dl{margin:0;display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 12px}
+dt{color:var(--muted);font-size:14px;line-height:24px}dd{margin:0}
+.pill-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.nw{white-space:nowrap}
+.agent{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 8px;border-radius:999px;background:var(--lilac);color:var(--ink);font:600 14px/20px Inter,sans-serif;white-space:nowrap;align-self:flex-start}
+.agent .ms{font-size:18px}
+.badge{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 12px;border-radius:999px;font:600 14px/20px Inter,sans-serif;white-space:nowrap;border:1px solid transparent}
+.badge .ms{font-size:16px;margin-left:-4px}
+.b-ok{background:var(--gsoft);color:var(--gtext)}.b-warn{background:var(--osoft);color:var(--otext)}.b-info{background:var(--bsoft);color:var(--btext)}.b-out{border-color:var(--line2);color:var(--ink)}.b-new{background:#fefa7c;color:var(--ink)}
+.btn{height:44px;border-radius:999px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:16px;border:1px solid transparent;transition:transform .08s var(--ease),background .24s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn .ms{font-size:20px}
+.solid{background:var(--ink);color:#fff}.solid:active{background:#000}
+/* button boundaries meet WCAG 1.4.11 (3:1) on white and on the lilac agent card */
+.subtle{background:#fff;border-color:#767b80}.subtle:active{background:var(--lsoft)}
+.outline{background:#fff;border-color:var(--line2);color:var(--p7)}.outline:active{background:var(--lsoft)}
+.o-err{background:#fff;border-color:var(--rtext);color:var(--rtext)}.o-err:active{background:#fff4f1}
+.s-err{background:var(--r6);color:#fff}
+.ghost{background:none;color:var(--ink)}.ghost:active{background:var(--lsoft)}
+.link{background:none;border:0;height:auto;padding:4px 0;color:var(--btext);text-decoration:underline;font-weight:600;font-size:16px}
+.btn:disabled{background:var(--bgm);border-color:var(--line);color:var(--dim);cursor:not-allowed;box-shadow:none}
+.full{width:100%}
+/* keep every button at 44px: stop scrolling sheets/screens from squashing their flex children */
+.body>*,.sheet>*,.foot>*{flex-shrink:0}
+.sheet .link{height:44px;padding:0 4px}
+.grow{flex:1}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--lsoft);border-top-color:var(--p5);animation:sp .8s linear infinite;flex:none;display:inline-block}
+.spin.lg{width:40px;height:40px;border-width:3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.steps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+.steps .ico{width:24px;height:24px;display:grid;place-items:center}
+.steps .ico .ms{font-size:22px}
+.st-done .ico{color:var(--gtext)}.st-wait .ico{color:var(--dim)}.st-flag .ico{color:var(--otext)}
+.steps .t{font-weight:600}
+.steps .n{color:var(--muted);font-size:14px;line-height:20px}
+.fresh .ico,.fresh .n{animation:fd .32s var(--ease)}
+.state{font-size:14px;line-height:20px;color:var(--muted)}
+.loader{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:40px 0 16px}
+.tog{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:0;background:none;padding:0;font-weight:600;text-align:left}
+.tog .ms{font-size:22px;transition:transform .24s var(--ease)}
+.tog[aria-expanded=true] .ms.chev{transform:rotate(180deg)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cmp>div{padding:10px 12px;border-top:1px solid var(--line);font-size:14px;line-height:20px}
+.cmp>div:nth-child(2n){border-left:1px solid var(--line)}
+.cmp .rl{grid-column:1/-1;background:var(--bgm);padding:6px 12px;font-size:14px;line-height:20px;color:var(--muted);font-weight:600}
+.cmp .hd{border-top:0;font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.cmp .sugg{background:var(--l50)}
+.rad{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}
+.rad input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+label.fl{font-size:14px;line-height:20px;font-weight:600}
+textarea{width:100%;min-height:88px;border:1px solid var(--line2);border-radius:8px;padding:12px 14px;font-size:16px;line-height:22px;resize:vertical;background:#fff}
+textarea:focus,input[type=text]:focus{border-color:var(--p5);box-shadow:0 0 0 3px #ac8bf340;outline:none}
+input[type=text]{width:100%;height:44px;border:1px solid var(--line2);border-radius:8px;padding:0 14px;font-size:16px;background:#fff}
+.req{color:var(--rtext)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;position:relative;padding-bottom:16px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:'';position:absolute;left:9px;top:20px;bottom:-2px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);background:#fff;display:grid;place-items:center;z-index:1}
+.tl .dot .ms{font-size:14px}
+.tl .done .dot{background:var(--ink);border-color:var(--ink);color:#fff}
+.tl .cur .dot{border-color:var(--p5);background:var(--lsoft)}
+.tl .cur .dot::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--p5)}
+.tl .t{font-weight:600}.tl .who{font-size:14px;line-height:20px;color:var(--ink)}.tl .why{font-size:14px;line-height:20px;color:var(--muted)}
+.big{font:600 30px/36px 'Bricolage Grotesque',sans-serif;letter-spacing:-.025em}
+.status{display:flex;gap:12px;align-items:center}
+.status .icn{width:44px;height:44px;border-radius:12px;background:var(--lsoft);display:grid;place-items:center;flex:none}
+.status .icn .ms{font-size:24px}
+.scrim{position:absolute;inset:0;background:#0a0a0a66;z-index:5;display:flex;flex-direction:column;justify-content:flex-end}
+.sheet{background:#fff;border-radius:24px 24px 0 0;max-height:94%;overflow-y:auto;padding:8px 20px 40px;display:flex;flex-direction:column;gap:16px}
+.sheet.fs{height:calc(100% - 8px);max-height:none}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto}
+@keyframes up{from{transform:translateY(100%)}}
+/* motion: screens fade up, sheets slide in, expanding content grows open */
+.enter-pg .body{animation:in .4s var(--ease)}
+.enter-pg .scrim,.enter-ov .scrim{animation:fd .36s var(--ease)}
+.enter-pg .sheet,.enter-ov .sheet{animation:up .56s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.rv{display:grid;grid-template-rows:1fr;animation:rv .4s var(--ease)}
+.rv>*{overflow:hidden;min-height:0}
+@keyframes rv{from{grid-template-rows:0fr;opacity:0}}
+.card>dl+.rv{margin-top:-4px}
+.fade-in{animation:fd .32s var(--ease)}
+/* sticky bottom action area */
+.foot{position:sticky;bottom:0;z-index:2;margin:auto -20px 0;padding:12px 20px 28px;background:#fff;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.body.has-foot,.sheet.has-foot{padding-bottom:0}
+@keyframes fd{from{opacity:0}}
+/* push notification: OS-level banner, styled apart from the app (system font, frosted material, drops over the status bar, grabber) */
+.notif{position:absolute;top:8px;left:8px;right:8px;z-index:6;border:0;text-align:left;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,sans-serif;color:#000;background:#ededf0d9;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border-radius:24px;padding:12px 14px 18px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;box-shadow:inset 0 0 0 .5px #ffffff99,0 2px 6px #0a0a0a14,0 20px 44px -12px #0a0a0a66;animation:dn .6s var(--ease);transition:transform .12s var(--ease)}
+.notif:active{transform:scale(.97)}
+.notif::after{content:'';position:absolute;bottom:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#0000002e}
+.notif .nh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;line-height:18px;color:#3c3c4399;letter-spacing:.02em;text-transform:uppercase}
+.notif .nh span:last-child{text-transform:none;letter-spacing:0}
+.notif .nt{display:block;font-weight:600;font-size:15px;line-height:20px;margin-top:2px}
+.notif .nb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:20px}
+@keyframes dn{from{transform:translateY(-120%)}}
+.appic{width:40px;height:40px;border-radius:10px;background:linear-gradient(160deg,var(--lilac),var(--lilac2));box-shadow:inset 0 0 0 .5px #0000001a;display:grid;place-items:center;font:600 22px/1 'Bricolage Grotesque',sans-serif;color:var(--p7);margin-top:2px}
+.qi{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff;text-align:left;display:flex;flex-direction:column;gap:6px;width:100%}
+.qi:active{background:var(--l50)}
+.qi .t{font-weight:600;font-size:16px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--lilac);display:grid;place-items:center;font:600 12px/1 Inter,sans-serif;flex:none}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.log li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;font-size:14px;line-height:20px}
+.log .tm{color:var(--muted);font-variant-numeric:tabular-nums}
+.cd{font-variant-numeric:tabular-nums}
+.sep{height:1px;background:var(--line)}
+/* request summary: icon-led facts instead of a label/value table */
+.facts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.fact{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center}
+.fact-i{width:40px;height:40px;border-radius:12px;background:var(--bgm);display:grid;place-items:center;color:var(--p7)}
+.fact-i .ms{font-size:22px}.fact-i .av{width:40px;height:40px;font-size:14px}
+.sr-l{position:absolute;left:-9999px}
+/* supplier choice: two compact cards, aligned rows, better value marked */
+.pick{position:relative;border:1px solid var(--line2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;background:#fff}
+.pick input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.pick:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--l50)}
+.pick:has(input:focus-visible){outline:2px solid var(--p5);outline-offset:2px}
+.pick:has(input:checked) .rdot{border-color:var(--ink);background:var(--ink)}
+.pick:has(input:checked) .rdot::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+.pick-n{min-height:48px;margin-bottom:-6px}
+.gr{display:flex;align-items:center;gap:4px;font-size:14px;line-height:20px}.gr-s{color:#e8a317;font-size:16px}
+/* review stars: grey base row, amber row clipped to the rating */
+.stars{position:relative;display:inline-block;font-size:16px;line-height:20px;letter-spacing:1px;color:var(--line2);white-space:nowrap}
+.stars::before{content:'★★★★★'}
+.stars::after{content:'★★★★★';position:absolute;left:0;top:0;width:calc(var(--r) / 5 * 100%);overflow:hidden;color:#e8a317}
+.pick-r{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;margin:0 -4px;border-radius:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--muted)}
+.pick-r .ms{font-size:18px}
+.pick-r.best{background:var(--gsoft);color:var(--gtext)}
+.key{width:14px;height:14px;border-radius:4px;background:var(--gsoft);box-shadow:inset 0 0 0 1px #00592333}
+/* code shown on the machine's own display: styled like a small appliance LCD so it doesn't read as an error from our system */
+.dcode{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.lcd{background:#27292b;color:#ff8a5c;font:700 16px/24px ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:.1em;padding:2px 10px;border-radius:6px;box-shadow:inset 0 0 0 2px #3a3d40}
+/* route comparison: selectable route cards + one small chart per data part */
+.rc-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;border:0;margin:0;padding:0}
+.rc{position:relative;border:1px solid var(--line2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;cursor:pointer;background:#fff;transition:background .24s var(--ease)}
+.rc input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.rc:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--l50)}
+.rc:has(input:focus-visible){outline:2px solid var(--p5);outline-offset:2px}
+.rdot{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid #767b80;display:grid;place-items:center;flex:none;background:#fff}
+.rc:has(input:checked) .rdot{border-color:var(--ink);background:var(--ink)}
+.rc:has(input:checked) .rdot::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+.sw{width:12px;height:12px;border-radius:4px;flex:none;display:inline-block}
+.meter,.hb-t{display:block;height:8px;border-radius:999px;background:var(--bgm);overflow:hidden}
+.meter>span,.hb-t>span{display:block;height:100%;border-radius:inherit}
+.viz{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 10px;align-items:center}
+.hb>.sm:first-child{grid-column:1/-1}
+.hb .hb-t{height:12px}
+.hb b{text-align:right}
+.ln{display:flex;flex-direction:column;gap:2px}
+.ln-t{position:relative;height:24px}
+.ln-tr{position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;background:var(--line)}
+.ln-tk{position:absolute;top:6px;width:2px;height:12px;margin-left:-1px;background:var(--line2)}
+.ln-m{position:absolute;top:5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.ln-v{position:absolute;top:2px;font-size:14px;line-height:20px;white-space:nowrap;background:#fff;padding:0 4px}
+.ln-ax{position:relative;height:20px;font-size:14px;line-height:20px;color:var(--muted)}
+.ln-ax span{position:absolute;top:0;white-space:nowrap}
+.viz .ms{font-size:18px}
+.pb{display:flex;flex-direction:column;gap:4px}
+.pb-r{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:10px;align-items:center}
+.pb-r .sm{text-align:right}
+.bal-k{display:flex;justify-content:space-between;gap:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.bal{display:flex;flex-direction:column;gap:6px}
+.bal-t{display:grid;grid-template-columns:1fr 1fr;height:10px;position:relative}
+.bal-t::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--line2)}
+.bal-h{display:flex;background:var(--bgm)}.bal-h.l{justify-content:flex-end;border-radius:999px 0 0 999px}.bal-h.r{border-radius:0 999px 999px 0}
+.bal-h>span{display:block;height:100%}.bal-h.l>span{border-radius:999px 0 0 999px}.bal-h.r>span{border-radius:0 999px 999px 0}
+/* folded timeline: one segment per step (done / current / next) plus the current step in words */
+.tlg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.tlg span{height:6px;border-radius:3px;background:var(--line)}
+.tlg .done{background:var(--ink)}.tlg .cur{background:var(--p5)}
+.tlg-s{display:flex;flex-direction:column;gap:4px}
+.tlg-s .t{font-weight:600}
+.price{font:600 24px/32px 'Bricolage Grotesque',sans-serif}
+.fade{opacity:.55}
+/* agent process ticker: each step rises in from the bottom and pushes the previous one out */
+.agentcard{background:var(--l50);border-color:var(--lilac);box-shadow:0 12px 32px -16px #4e3e6740;gap:14px}
+.agentcard .lab2{color:var(--p7)}
+.found{background:#fff;border:1px solid var(--lilac);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.agentcard .agent{height:24px;padding:0 8px 0 6px;gap:3px}.agentcard .agent .ms{font-size:16px}
+.tk{position:relative;height:84px;overflow:hidden}
+.tk-i{position:absolute;inset:0;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+.tk-i .ico{width:24px;height:24px;display:grid;place-items:center}
+.tk-i .t{font:600 20px/28px 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em}.tk-i .n{font-size:14px;line-height:20px;color:var(--muted)}
+.tk-i.in{animation:tkin .56s var(--ease) both}
+.tk-i.out{animation:tkout .56s var(--ease) both}
+@keyframes tkin{from{transform:translateY(100%);opacity:0}}
+@keyframes tkout{to{transform:translateY(-100%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tk-i.out{display:none}}
+/* 30-second auto-confirm button: fills left to right, label inverts as the fill passes under it */
+.fillbtn{position:relative;overflow:hidden;background:#fff;border-color:var(--ink);color:var(--ink)}
+.fillbtn .fill{position:absolute;top:0;left:0;bottom:0;width:0;background:var(--ink);animation:cfill 30s linear forwards}
+.fillbtn .lbl{position:relative;z-index:1;color:#fff;mix-blend-mode:difference}
+@keyframes cfill{to{width:100%}}
+.autoclose{display:flex;flex-direction:column;gap:8px}
+.autoclose p{font-size:14px;line-height:20px;color:var(--muted);text-align:center}.autoclose b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pbar{position:relative;height:8px;border-radius:999px;background:var(--lsoft);overflow:hidden}
+.foot[hidden]{display:none}
+/* Review (compare) screen */
+.rvw{flex:none;border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:#fff}
+.rvw-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rvw-t{display:grid;width:100%;border:0;padding:0;margin:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.rvw-t .chev{margin-left:auto;font-size:22px;transition:transform .24s var(--ease)}
+.rvw-t[aria-expanded=true] .chev{transform:rotate(180deg)}
+.rvw-h>span{padding:12px;font-weight:600;font-size:14px;line-height:20px;display:flex;align-items:center;gap:6px}
+.rvw-h>div{padding:12px;font-weight:600;font-size:14px;line-height:20px;display:flex;align-items:center;gap:6px}
+.rvw-h .ms{font-size:18px}
+.rvw-h .me{background:var(--l50);color:var(--p7)}.rvw-h .them{background:var(--bgm);border-left:1px solid var(--line2)}
+.rvw-r{border-top:1px solid var(--line2)}
+.rvw-l{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 2px;font-weight:600;font-size:14px;line-height:20px}
+.rvw-v{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rvw-v>div{padding:4px 12px 12px;font-size:14px;line-height:20px}
+.rvw-v>div+div{border-left:1px solid var(--line)}
+.rvw-r.diff{background:#fff8f3}
+.rvw-r.diff .rvw-v>div:last-child{background:var(--osoft);box-shadow:inset 3px 0 0 var(--otext);font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.tag .ms{font-size:18px}
+.tag.ok{color:var(--gtext)}.tag.warn{color:var(--otext)}.tag.info{color:var(--btext)}
+.sumy{display:flex;gap:8px;align-items:flex-start;padding:12px;border-radius:12px;font-size:14px;line-height:20px}
+.sumy .ms{font-size:20px}
+.sumy.warn{background:var(--osoft);color:var(--otext)}.sumy.ok{background:var(--gsoft);color:var(--gtext)}
+.ph{display:flex;gap:8px;flex-wrap:wrap}
+.thumb{width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line2);padding:0;background:#fff;position:relative}
+.thumb img{width:100%;height:100%;display:block;object-fit:cover}
+.thumb .ms{position:absolute;right:3px;bottom:3px;font-size:16px;background:#ffffffe6;border-radius:6px;padding:1px}
+.lb{position:absolute;inset:0;z-index:8;background:#0a0a0af2;display:flex;flex-direction:column;color:#fff}
+.lb-top{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 20px}
+.lb .ib{color:#fff}.lb .ib:active{background:#ffffff26}
+.lb-img{flex:1;display:flex;align-items:center;justify-content:center;padding:0 16px;min-height:0}
+.lb-img img{width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+.lb-nav{display:flex;justify-content:center;gap:24px;padding-top:12px}
+.lb-cap{padding:8px 20px 40px;text-align:center}
+.dlg-s{position:absolute;inset:0;z-index:7;background:#0a0a0a66;display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg{background:#fff;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;width:100%;box-shadow:0 24px 48px -16px #0a0a0a40}
+.dlg ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.pop{animation:pop .36s var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.foot.timer{background:var(--ink);border-top-color:var(--ink);box-shadow:0 -12px 24px -12px #0a0a0a59;padding-top:16px}
+.foot.timer .autoclose p{color:#e6e6e6}.foot.timer .autoclose b{color:#fff}
+.foot.timer .pbar{background:#ffffff2e}.foot.timer .pbar .fill{background:var(--lilac)}
+.scr:has(.foot.timer) .home{background:#fff}
+/* auto-confirm snackbar: full width, slides up, shows only a progress line (no countdown), slides away */
+.snack{position:absolute;left:0;right:0;top:56px;z-index:4;background:var(--ink);color:#fff;padding:14px 20px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 24px -12px #0a0a0a59}
+.snack p{font-size:14px;line-height:20px;font-weight:600}
+.snack .sbar{position:relative;height:4px;border-radius:2px;background:#ffffff2e;overflow:hidden}
+.snack .sbar span{position:absolute;top:0;left:0;bottom:0;width:0;background:var(--lilac);animation:cfill 30s linear forwards}
+.snack.in{animation:snin .48s var(--ease)}.snack.out{animation:snout .4s var(--ease) forwards}
+@keyframes snin{from{opacity:0;transform:translateY(-16px)}}
+@keyframes snout{to{opacity:0;transform:translateY(-16px)}}
+.view:has(.snack) .body{padding-top:104px}
+/* reject confirmation: snackbar look (dark, progress line, no countdown) as a centred modal */
+.dlg.dk{background:var(--ink);color:#fff;gap:16px}
+.dlg.dk p{color:#e6e6e6;font-size:14px;line-height:20px}
+.dlg.dk .sbar{position:relative;height:4px;border-radius:2px;background:#ffffff2e;overflow:hidden}
+.dlg.dk .sbar span{position:absolute;top:0;left:0;bottom:0;width:0;background:var(--lilac);animation:cfill linear forwards}
+.dk-ghost{background:none;border-color:#ffffff99;color:#fff}.dk-ghost:active{background:#ffffff1f}
+.dk-solid{background:#fff;color:var(--ink)}.dk-solid:active{background:var(--lsoft)}
+.pbar .fill{position:absolute;top:0;left:0;bottom:0;width:0;border-radius:inherit;background:var(--p5);animation:cfill 30s linear forwards}
+/* end-of-test screen */
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.confetti i{position:absolute;top:-24px;opacity:0;animation-name:conf;animation-timing-function:cubic-bezier(.25,.6,.45,1);animation-fill-mode:forwards}
+@keyframes conf{0%{opacity:1;transform:translate3d(0,0,0) rotate(var(--r))}100%{opacity:1;transform:translate3d(var(--dx),880px,0) rotate(calc(var(--r) + 720deg))}}
+.end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 32px 80px}
+.end .icn{width:64px;height:64px;border-radius:20px;background:var(--lsoft);display:grid;place-items:center;margin-bottom:8px}.end .icn .ms{font-size:36px;color:var(--p5)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+/* ---------- Mock data (invented people, places and organisations) ---------- */
+const AGENT = 'Policy Agent'; // name from the agent definition goes here
+
+const D = {
+  s1: {
+    req: {asset:'Washing machine B', no:'DL-WM-02', loc:'De Linde · Laundry room, ground floor', prob:'Stops mid-cycle with error F24. Water stays in the drum.', when:'Today 08:47'},
+    match: {
+      1: {id:'SR-4471', asset:'Washing machine B', no:'DL-WM-02', loc:'De Linde · Laundry room, ground floor', prob:'Doesn’t finish the cycle, error F24 on the display.', when:'Today 07:55', by:'Joris Hendriks', status:'In progress', sNote:'Supplier contacted', next:'Today before 12:00'},
+      2: {id:'SR-4468', asset:'Washing machine A', no:'DB-WM-01', loc:'De Berk · Laundry room, first floor', prob:'Doesn’t finish the cycle, error F24 on the display.', when:'Today 07:55', by:'Joris Hendriks', status:'In progress', sNote:'Supplier contacted', next:'Today before 12:00'}
+    },
+    newCase:'SR-4482', audit:'AT-26-04817',
+    route:{supplier:'Hollander Techniek', repair:'On-site repair', visit:'Today 14:00', approver:'Ilse Bakker, location manager', at:'08:53'},
+    tl:[
+      {t:'Reported', who:'You', when:'08:47', why:'Washing machine B stops mid-cycle', s:'done'},
+      {t:'Route chosen', who:AGENT, when:'08:52', why:'Preferred supplier with an active contract, within budget', s:'done'},
+      {t:'Approved', who:'Ilse Bakker, location manager', when:'08:53', why:'Fits the maintenance budget for De Linde', s:'done'},
+      {t:'Ordered', who:AGENT, when:'Now', why:'Order sent to Hollander Techniek on contract RC-2024-087', s:'cur'},
+      {t:'Done', who:'Hollander Techniek', when:'Expected today 14:00', why:'Engineer visit to repair the machine', s:'next'},
+      {t:'Booked', who:AGENT, when:'After the visit', why:'Cost booked to the maintenance budget De Linde 2026', s:'next'}
+    ]
+  },
+  s2: {
+    me:'Ilse Bakker',
+    need:{asset:'Washing machine B', no:'DL-WM-02', loc:'De Linde · Laundry room, ground floor', prob:'Stops mid-cycle with error F24', by:'Maria Jansen'},
+    when:{1:'Today 07:48', 2:'Yesterday 20:05'},
+    queue:[
+      {t:'Dishwasher, main kitchen', loc:'De Linde', meta:'Engineer visit Thursday 10:00', badge:['b-out','Ordered']},
+      {t:'Ceiling hoist battery, room 14', loc:'De Berk', meta:'Approved yesterday', badge:['b-ok','Approved']},
+      {t:'Thermostat, room 9', loc:'De Linde', meta:'Closed 14-12-2026', badge:['b-out','Done']}
+    ],
+    checks1:[
+      {t:'Duplicate check', n:'No open case for this machine'},
+      {t:'Policy check', n:'Repair allowed: Maintenance policy 2026, §3.2'},
+      {t:'Budget check', n:'€4,120 left in maintenance budget De Linde 2026'},
+      {t:'Supplier check', n:{1:'One preferred supplier with an active contract', 2:'Two preferred suppliers with similar routes'}}
+    ],
+    route:{supplier:'Hollander Techniek', contract:'Contract RC-2024-087, runs to 31-12-2027', repair:'On-site repair, parts up to €150 included', pay:'Purchase order on contract', visit:'Today 14:00', cost:'€285', left:'€3,835', of:'€4,120'},
+    passed:[
+      {t:'No open case for this machine', src:'Open cases, De Linde'},
+      {t:'Repair allowed without a quote below €500', src:'Maintenance policy 2026, §3.2'},
+      {t:'Fits the budget: €3,835 left afterwards', src:'Maintenance budget De Linde 2026'},
+      {t:'Preferred supplier for laundry equipment', src:'Supplier register, contract RC-2024-087'},
+      {t:'No conflicts found', src:'Open orders and supplier blocks'}
+    ],
+    track:'29 of 30 repair routes at De Linde accepted without changes this year',
+    tl1:[
+      {t:'Reported', who:'Maria Jansen', when:'07:48', why:'Washing machine B stops mid-cycle', s:'done'},
+      {t:'Route chosen', who:AGENT, when:'07:50', why:'Preferred supplier with an active contract, within budget', s:'done'},
+      {t:'Approved', who:'You', when:'07:53', why:'You accepted the proposed route', s:'done'},
+      {t:'Ordered', who:AGENT, when:'Now', why:'Order sent to Hollander Techniek on contract RC-2024-087', s:'cur'},
+      {t:'Done', who:'Hollander Techniek', when:'Expected today 14:00', why:'Engineer visit to repair the machine', s:'next'},
+      {t:'Booked', who:AGENT, when:'After the visit', why:'Cost booked to the maintenance budget De Linde 2026', s:'next'}
+    ],
+    routes:{
+      A:{supplier:'Hollander Techniek', contract:'RC-2024-087, since 2024', cost:'€295', left:'€3,825', visit:'Tomorrow 09:00', diff:'Has repaired this machine twice', score:81, vh:19, rep:2, rt:4.6, rv:128, parts:[['Price',18],['Visit time',15],['History with this machine',25],['Contract terms',23]]},
+      B:{supplier:'Techwas Service', contract:'RC-2026-031, signed 09-12-2026', cost:'€270', left:'€3,850', visit:'Today 16:30', diff:'Earliest visit and lowest cost; new contract', score:79, vh:2.5, rep:0, rt:4.2, rv:37, parts:[['Price',22],['Visit time',23],['History with this machine',10],['Contract terms',24]]}
+    },
+    rerun:[
+      {t:'Mandate check', n:'€270 is within your approval limit of €500'},
+      {t:'Budget check', n:'€3,850 left afterwards'},
+      {t:'Safety check', n:'Can’t confirm the earlier safety check still applies'}
+    ],
+    safety:{last:'02-10-2026', expert:'Kees Verbeek', initials:'KV', role:'Technical safety, De Linde', esc:'Ruud Mulder, head of facilities', remind:'Today 20:00', escAt:'Tomorrow 06:00', due:'Tomorrow 08:05'}
+  }
+};
+
+/* ---------- helpers ---------- */
+const ic = n => `<span class="ms" aria-hidden="true">${n}</span>`;
+const agent = (t = AGENT) => `<span class="agent">${ic('auto_awesome')}${t}</span>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cancelBtn = '<button class="bar-cancel" data-act="cancelReq">Cancel request</button>';
+const bar = (t, o = {}) => `<header class="bar${o.cancel ? ' has-cancel' : ''}">${o.back ? `<button class="ib" data-act="${o.back}" ${o.arg?`data-arg="${o.arg}"`:''} aria-label="Back">${ic('arrow_back')}</button>` : o.cancel ? '' : '<span class="ib-sp"></span>'}<h1>${t}</h1>${o.cancel ? cancelBtn : ''}${o.close ? `<button class="ib" data-act="${o.close}" aria-label="Close">${ic('close')}</button>` : o.cancel ? '' : '<span class="ib-sp"></span>'}</header>`;
+const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const SI = {done:ic('check_circle'), work:'<span class="spin" aria-hidden="true"></span>', wait:ic('radio_button_unchecked'), flag:ic('error')};
+const SN = {done:'Done', work:'Working', wait:'Waiting', flag:'Can’t confirm'};
+const steps = list => `<ul class="steps">${list.map(x => `<li class="st-${x.s}${x.fresh ? ' fresh' : ''}"><span class="ico">${SI[x.s]}</span><div><div class="row between"><span class="t">${x.t}</span><span class="state">${SN[x.s]}</span></div>${x.n ? `<div class="n">${x.n}</div>` : ''}</div></li>`).join('')}</ul>`;
+const tl = list => `<ol class="tl">${list.map(x => `<li class="${x.s}"><span class="dot">${x.s === 'done' ? ic('check') : ''}</span><div><div class="row between wrap"><span class="t">${x.t}</span><span class="sm muted">${x.when}</span></div><div class="who">${x.who}</div><div class="why">${x.why}</div></div></li>`).join('')}</ol>`;
+const tlFold = (key, title, list) => { const i = Math.max(0, list.findIndex(x => x.s === 'cur')), c = list[i], nx = list[i + 1];
+  const glance = `<div class="tlg" aria-hidden="true">${list.map(x => `<span class="${x.s}"></span>`).join('')}</div><div class="tlg-s"><div class="row between wrap"><span class="t">${c.t}</span><span class="sm muted">${c.when}</span></div><div class="sm">${c.who}: ${c.why}</div>${nx ? `<div class="sm muted">Next: ${nx.t} · ${nx.when}</div>` : ''}</div>`;
+  return `<div class="card">${tog(key, `<span class="row" style="gap:8px"><span class="h4">${title}</span><span class="sm muted" style="font-weight:400">Step ${i + 1} of ${list.length}</span></span>`)}${st.ui[key] ? rv(key, tl(list)) : glance}</div>`; };
+const rv = (key, html) => st.anim === key ? `<div class="rv">${html}</div>` : html;
+const tog = (key, label, extra = '') => `<button class="tog" data-act="tog" data-arg="${key}" aria-expanded="${!!st.ui[key]}">${label}${extra}<span class="ms chev" aria-hidden="true">expand_more</span></button>`;
+
+/* ---------- state ---------- */
+const st = {view:'select', s:1, p:1, id:null, ui:{}, timers:[], pend:[], paused:false, hide:false, msg:''};
+const later = (ms, fn) => { if (st.paused) { st.pend.push({fn, ms}); return; } const t = {fn, due: Date.now() + ms}; t.id = setTimeout(() => { st.timers = st.timers.filter(x => x !== t); fn(); }, ms); st.timers.push(t); };
+const clear = () => { st.timers.forEach(t => clearTimeout(t.id)); st.timers = []; st.pend = []; };
+const match = () => D.s1.match[st.p];
+
+/* ---------- Scenario 1 (Requester) ---------- */
+const reqCard = () => { const r = D.s1.req; return `<div class="card"><div class="lab2">Your request</div>${dl([['Asset', `${r.asset} · ${r.no}`], ['Location', r.loc], ['Problem', r.prob], ['Reported', r.when]])}</div>`; };
+const myCase = () => { const r = D.s1.req, P = photos().r, a = st.anim === 'mine'; return `<div class="scrim${a ? ' fade-in' : ''}"><section class="sheet fs" style="${a ? 'animation:up .56s var(--ease)' : ''}" role="dialog" aria-modal="true" aria-labelledby="myt">
+  <div class="row between" style="padding-top:8px"><h2 class="h3" id="myt">Your request</h2><button class="ib" data-act="tog" data-arg="mine" aria-label="Close">${ic('close')}</button></div>
+  <div class="card soft" style="align-items:center;padding:16px">${machineSvg}</div>
+  <div class="card">${dl([['Asset', `${r.asset} · ${r.no}`], ['Location', r.loc], ['Problem', r.prob], ['Reported', r.when], ['Status', `Possible match with case ${match().id}`]])}</div>
+  <div class="col"><span class="lab2">Your photos</span><div class="ph">${P.map(p => `<span class="thumb"><img src="${p.src}" alt="${p.cap}"></span>`).join('')}</div></div>
+  </section></div>`; };
+const caseCard = (c, short) => { const base = [['Asset', `${c.asset} · ${c.no}`], ['Location', c.loc]], more = [['Problem', c.prob], ['Reported', `${c.when} by ${c.by}`], ['Status', `${c.status} · ${c.sNote}`]];
+  return `<div class="card"><div class="row between"><span class="h4">Open case ${c.id}</span><span class="badge b-info">${c.status}</span></div>${short ? dl(base) : st.anim === 'full' ? dl(base) + `<div class="rv">${dl(more)}</div>` : dl(base.concat(more))}</div>`; };
+
+const machineSvg = `<svg viewBox="0 0 220 260" width="190" height="225" role="img" aria-label="Front-loading washing machine showing error F24, with water left in the drum">
+  <defs><clipPath id="drum"><circle cx="110" cy="150" r="44"/></clipPath></defs>
+  <rect x="40" y="244" width="22" height="10" rx="3" fill="#27292b"/><rect x="158" y="244" width="22" height="10" rx="3" fill="#27292b"/>
+  <rect x="30" y="18" width="160" height="228" rx="16" fill="#fff" stroke="#27292b" stroke-width="3"/>
+  <line x1="30" y1="66" x2="190" y2="66" stroke="#27292b" stroke-width="3"/>
+  <rect x="44" y="31" width="58" height="24" rx="5" fill="#27292b"/>
+  <text x="73" y="48" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="15" fill="#ff8a5c">F24</text>
+  <circle cx="120" cy="43" r="4.5" fill="#d6d6d6"/><circle cx="135" cy="43" r="4.5" fill="#d6d6d6"/>
+  <circle cx="167" cy="43" r="13" fill="#fff" stroke="#27292b" stroke-width="3"/><line x1="167" y1="43" x2="167" y2="33" stroke="#27292b" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="110" cy="150" r="60" fill="#f4f4f4" stroke="#27292b" stroke-width="3"/>
+  <circle cx="110" cy="150" r="44" fill="#e4eeff"/>
+  <g clip-path="url(#drum)"><path d="M60 154 q12 -8 25 0 t25 0 t25 0 t25 0 V200 H60 Z" fill="#a9c2f0"/></g>
+  <circle cx="110" cy="150" r="44" fill="none" stroke="#d6d6d6" stroke-width="3"/>
+  <path d="M86 124 a34 34 0 0 1 22 -10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <rect x="166" y="136" width="9" height="28" rx="4.5" fill="#27292b"/>
+  <rect x="42" y="220" width="64" height="16" rx="3" fill="#fefa7c" stroke="#27292b" stroke-width="1.5"/>
+  <text x="74" y="231.5" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="9" fill="#27292b">DL-WM-02</text>
+  <circle cx="188" cy="20" r="15" fill="#af3000" stroke="#fff" stroke-width="3"/>
+  <rect x="186.5" y="11" width="3" height="11" rx="1.5" fill="#fff"/><circle cx="188" cy="27" r="1.9" fill="#fff"/>
+</svg>`;
+function s1Start() {
+  const r = D.s1.req;
+  return bar('Report a problem') + `<div class="body has-foot">
+  <div class="card soft" style="align-items:center;padding:24px 16px">${machineSvg}</div>
+  <div class="col" style="gap:4px"><p class="lab2">You’re about to submit</p><h2 class="h2">${r.prob}</h2></div>
+  <div class="sep"></div>
+  ${dl([['Asset', `${r.asset} · ${r.no}`], ['Location', r.loc]])}
+  <div class="foot"><button class="btn solid full" data-act="go" data-arg="m1">Submit request</button></div></div>`;
+}
+function s1Processing() {
+  return bar('My request', {cancel:1}) + `<div class="body" style="justify-content:center"><div class="loader" role="status" style="padding:0 0 56px"><span class="spin lg" aria-hidden="true"></span><p class="h3">Processing request</p><p class="muted">Your request has been received.</p></div></div>`;
+}
+function s1Draft() {
+  const r = D.s1.req;
+  return bar('New request') + `<div class="body"><h2 class="h2">Report a problem</h2>
+  <div class="col"><label class="fl" for="f1">Asset</label><input type="text" id="f1" value="${r.asset} · ${r.no}"></div>
+  <div class="col"><label class="fl" for="f2">Location</label><input type="text" id="f2" value="${r.loc}"></div>
+  <div class="col"><label class="fl" for="f3">What’s wrong?</label><textarea id="f3">${r.prob}</textarea></div>
+  <button class="btn solid full" data-act="submit1">Submit request</button></div>`;
+}
+const PR = () => [
+  {t:'Reading your request', n:'Washing machine B stops mid-cycle, error F24'},
+  {t:'Identifying the asset', n:'DL-WM-02 found in the asset register, De Linde'},
+  {t:'Checking the service contract', n:'RC-2024-087 with Hollander Techniek is active'},
+  {t:'Looking for open cases', n:'Searching laundry equipment cases at your locations'},
+  {t:'Comparing problem descriptions', n:'Error F24 was also reported today at 07:55'},
+  {t:'Checking whether this was already reported', n:`Open case found: ${match().id}`}
+];
+function sEnd() {
+  if (!st.ui.conf) { const C = ['#ccb9ff', '#8a5fca', '#fefa7c', '#ff8a5c', '#7fd88f', '#6f9cf0']; st.ui.conf = Array.from({length: 80}, (_, i) => ({x: Math.random() * 100, d: (Math.random() * 1.4).toFixed(2), t: (2.6 + Math.random() * 1.8).toFixed(2), c: C[i % C.length], w: 6 + Math.round(Math.random() * 6), r: Math.round(Math.random() * 360), dx: Math.round(Math.random() * 120 - 60), s: Math.random() < .3})); }
+  return `<div class="confetti" aria-hidden="true">${st.ui.conf.map(p => `<i style="left:${p.x}%;width:${p.w}px;height:${p.s ? p.w : Math.round(p.w * 1.6)}px;background:${p.c};border-radius:${p.s ? '50%' : '2px'};animation-delay:${p.d}s;animation-duration:${p.t}s;--r:${p.r}deg;--dx:${p.dx}px"></i>`).join('')}</div>
+  <div class="end" role="status"><h2 class="big">Test complete</h2><p class="h3" style="color:var(--muted)">Thank you</p></div>`;
+}
+const CF = 30000;
+const cfText = () => { const s = Math.ceil(Math.max(0, CF - ((st.paused || Date.now()) - st.ui.cfStart)) / 1000); return `0:${String(s).padStart(2, '0')}`; };
+function startConfirm() { if (!st.ui.cfStart) st.ui.cfStart = Date.now(); st.ui.snackOut = false; later(Math.max(0, CF - (Date.now() - st.ui.cfStart)), () => { st.ui.snackOut = true; render(); later(400, () => A.finish()); }); }
+const snack = () => { const el = (st.paused || Date.now()) - (st.ui.cfStart || Date.now()); return `<div class="snack${el < 600 && !st.ui.snackOut ? ' in' : ''}${st.ui.snackOut ? ' out' : ''}" role="status"><p>No need to do anything if the match is correct. This page will close automatically.</p><div class="sbar" aria-hidden="true"><span style="animation-delay:-${el}ms;${st.paused ? 'animation-play-state:paused;' : ''}"></span></div></div>`; };
+function procRun() { st.ui.pi = 0; const n = PR().length; const step = () => { if (st.ui.pi < n - 1) { st.ui.pi++; st.anim = 'pi'; render(); later(1400, step); } else later(1000, () => { st.ui.k = 1; st.anim = 'k'; st.id = 'm3'; st.ui.cfStart = Date.now(); render(); startConfirm(); }); }; later(1400, step); }
+function s1Checking() {
+  const done = st.ui.k >= 1, c = match(), fresh = st.anim === 'k', L = PR(), i = Math.min(st.ui.pi || 0, L.length - 1), moved = st.anim === 'pi';
+  const list = [{t:'Request received', n:'Today 08:47', s:'done'}].concat(L.map((x, j) => done || j < i ? {t:x.t, n:x.n, s:'done', fresh: done && fresh && j === L.length - 1} : j === i ? {t:x.t, n:x.n, s:'work'} : {t:x.t, n:'', s:'wait'}));
+  const item = (x, cls, ok) => `<div class="tk-i ${cls}"${cls === 'out' ? ' aria-hidden="true"' : ''}><span class="ico">${ok ? `<span class="ms" style="color:var(--gtext)" aria-hidden="true">check_circle</span>` : '<span class="spin" aria-hidden="true"></span>'}</span><div><div class="t">${x.t}</div><div class="n">${x.n}</div></div></div>`;
+  const ticker = `<div class="row between">${agent('Agent is working')}</div><p class="muted">The agent is checking overlap of your request to open cases that were filed by one of your colleagues.</p><div class="tk" role="status" aria-live="polite">${moved && i > 0 ? item(L[i - 1], 'out', true) : ''}${item(L[i], moved ? 'in' : '', false)}</div>`;
+  return bar('Duplicate check', {cancel:1}) + `<div class="body">
+  <div class="card agentcard">${done ? agent('Agent finished checking') : ''}${done ? `<div class="row${fresh ? ' fade-in' : ''}" role="status"><span class="ms" style="color:var(--otext);font-size:24px" aria-hidden="true">error</span><span class="h3">This problem has already been filed by your colleague</span></div>` : ticker}
+  ${done ? `<p class="muted${fresh ? ' fade-in' : ''}">Open case ${c.id} looks like the same problem. Review the match to decide how your request continues.</p>` : ''}
+  ${done ? `<div class="found${fresh ? ' fade-in' : ''}" style="padding:2px 12px">${tog('fc', `<span class="row" style="gap:8px"><span class="h4">Open case ${c.id}</span><span class="badge b-info">${c.status}</span></span>`)}${st.ui.fc ? rv('fc', `<div class="col" style="gap:10px;padding-bottom:10px">${dl([['Asset', `${c.asset} · ${c.no}`], ['Location', c.loc], ['Problem', c.prob], ['Reported', `${c.when} by ${c.by}`]])}<button class="btn link" style="align-self:flex-start" data-act="go" data-arg="m4">View details</button></div>`) : ''}</div>
+  <button class="btn o-err full${fresh ? ' fade-in' : ''}" data-act="go" data-arg="m4">This is not the same problem</button>` : `${tog('open', 'View status')}${st.ui.open ? rv('open', steps(list)) : ''}`}</div>
+  <button class="qi" data-act="tog" data-arg="mine" style="flex-direction:row;align-items:center;gap:12px;background:var(--bgm);border-color:var(--bgm)"><span class="ms" style="font-size:24px;color:var(--muted)" aria-hidden="true">description</span><span class="grow"><span class="t" style="display:block">See details of my case</span><span class="sm muted">${D.s1.req.asset} · reported ${D.s1.req.when.toLowerCase()}</span></span><span class="ms" style="font-size:24px" aria-hidden="true">chevron_right</span></button></div>${done ? snack() : ''}${st.ui.mine ? myCase() : ''}`;
+}
+function s1Match() {
+  const c = match();
+  return s1Checking() + `<div class="scrim"><section class="sheet fs has-foot" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="row between" style="padding-top:8px">${agent()}${cancelBtn}</div>
+  <h2 class="h2" id="mt">Matched to an open case</h2>
+  <p>${c.by} reported this earlier this morning, at ${c.when.slice(-5)}. Your request is now linked to that case.</p>
+  ${caseCard(c)}
+  <div class="foot"><button class="btn subtle full" data-act="go" data-arg="m4">Compare with my request</button>
+  <button class="btn o-err full" data-act="rejStart">Reject match</button></div></section></div>`;
+}
+const phCache = {};
+function phSrc(kind, tag) {
+  const k = kind + tag; if (phCache[k]) return phCache[k];
+  const sticker = (x, y) => `<rect x="${x}" y="${y}" width="104" height="26" rx="4" fill="#fefa7c" stroke="#27292b" stroke-width="2"/><text x="${x + 52}" y="${y + 18}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="14" fill="#27292b">${tag}</text>`;
+  const svg = kind === 'display'
+    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect width="320" height="240" fill="#d9dde2"/><rect x="20" y="36" width="280" height="168" rx="14" fill="#f7f7f5" stroke="#27292b" stroke-width="3"/><rect x="44" y="64" width="120" height="56" rx="8" fill="#27292b"/><text x="104" y="103" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="32" fill="#ff8a5c">F24</text><circle cx="190" cy="76" r="6" fill="#d6d6d6"/><circle cx="190" cy="104" r="6" fill="#d6d6d6"/><circle cx="244" cy="92" r="30" fill="#fff" stroke="#27292b" stroke-width="3"/><line x1="244" y1="92" x2="244" y2="68" stroke="#27292b" stroke-width="4" stroke-linecap="round"/>${sticker(44, 152)}</svg>`
+    : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240"><rect width="320" height="240" fill="#cfd5dc"/><rect x="40" y="10" width="240" height="230" rx="16" fill="#fff" stroke="#27292b" stroke-width="3"/><circle cx="160" cy="112" r="78" fill="#f4f4f4" stroke="#27292b" stroke-width="3"/><circle cx="160" cy="112" r="58" fill="#e4eeff"/><path d="M102 118 C120 106 138 106 160 118 C182 130 200 130 218 118 A58 58 0 0 1 102 118 Z" fill="#a9c2f0"/><circle cx="160" cy="112" r="58" fill="none" stroke="#d6d6d6" stroke-width="4"/><path d="M126 78 A44 44 0 0 1 156 66" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="246" y="96" width="10" height="34" rx="5" fill="#27292b"/>${sticker(58, 200)}</svg>`;
+  return phCache[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const photos = () => { const r = D.s1.req, c = match(), by = `Case ${c.id} · photo by ${c.by}`; return {
+  r: [{src: phSrc('display', r.no), cap: 'Display showing error F24', by: 'Your photo'}, {src: phSrc('drum', r.no), cap: 'Water left in the drum', by: 'Your photo'}],
+  c: [{src: phSrc('display', c.no), cap: 'Display showing error F24', by}, {src: phSrc('drum', c.no), cap: 'Machine stopped before the end of the cycle', by}]
+}; };
+const UJ = 15000;
+const ujText = () => { const s = Math.ceil(Math.max(0, UJ - ((st.paused || Date.now()) - (st.ui.ujStart || Date.now()))) / 1000); return `0:${String(s).padStart(2, '0')}`; };
+function ujLoop() { document.querySelectorAll('[data-uj]').forEach(e => e.textContent = ujText()); later(250, ujLoop); }
+function s1Compare() {
+  const r = D.s1.req, c = match(), at = c.when.replace(/^Today /, 'today at '), P = photos();
+  const rows = [['Asset', r.asset, c.asset, 'cmp'], ['Asset no.', r.no, c.no, 'cmp'], ['Location', r.loc, c.loc, 'cmp'], ['Problem', r.prob, c.prob, 'sim'], ['Reported', r.when, `${c.when} by ${c.by}`], ['Status', 'Linked to ' + c.id, `${c.status} · ${c.sNote}`]];
+  const isDiff = x => x[3] === 'cmp' && x[1] !== x[2];
+  const diffs = rows.filter(isDiff).map(x => x[0].toLowerCase());
+  const tag = x => x[3] === 'cmp' ? (isDiff(x) ? `<span class="tag warn">${ic('error')}Different</span>` : `<span class="tag ok">${ic('check_circle')}Same</span>`) : x[3] === 'sim' ? `<span class="tag info">${ic('compare_arrows')}Similar</span>` : '';
+  const thumbs = s => `<div class="ph">${P[s].map((p, i) => `<button class="thumb" data-act="photo" data-arg="${s}-${i}" aria-label="Enlarge photo: ${p.cap}"><img src="${p.src}" alt="">${ic('zoom_in')}</button>`).join('')}</div>`;
+  const summary = diffs.length
+    ? `<div class="sumy warn" role="status">${ic('error')}<span><b>${diffs.length} details don’t match:</b> ${diffs.join(', ')}. Check whether this is the same machine.</span></div>`
+    : `<div class="sumy ok" role="status">${ic('check_circle')}<span><b>Same machine and location.</b> Only the wording of the problem differs.</span></div>`;
+  const lbx = st.ui.lb ? (() => { const p = P[st.ui.lb.s][st.ui.lb.i]; return `<div class="lb${st.anim === 'lb' ? ' fade-in' : ''}" role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="lb-top"><span class="sm">${p.by} · ${st.ui.lb.i + 1} of ${P[st.ui.lb.s].length}</span><button class="ib" data-act="lbClose" aria-label="Close photo">${ic('close')}</button></div><div class="lb-img"><img src="${p.src}" alt="${p.cap}"></div><div class="lb-nav"><button class="ib" data-act="lbNav" data-arg="-1" aria-label="Previous photo">${ic('chevron_left')}</button><button class="ib" data-act="lbNav" data-arg="1" aria-label="Next photo">${ic('chevron_right')}</button></div><p class="lb-cap">${p.cap}</p></div>`; })() : '';
+  const dlg = st.ui.rej ? `<div class="dlg-s${st.anim === 'dlg' ? ' fade-in' : ''}"><section class="dlg dk${st.anim === 'dlg' ? ' pop' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="rjt" aria-describedby="rjd">
+    <div class="col" style="gap:4px"><h2 class="h3" id="rjt">Reject this match?</h2><p id="rjd">Your request will be unlinked from case ${c.id} and continue as a new case. This happens automatically when the line is full.</p></div>
+    <div class="sbar" aria-hidden="true"><span style="animation-duration:${UJ}ms;animation-delay:-${(st.paused || Date.now()) - (st.ui.ujStart || Date.now())}ms;${st.paused ? 'animation-play-state:paused;' : ''}"></span></div>
+    <div class="row" style="gap:8px"><button class="btn dk-ghost grow" style="padding:0 12px" data-act="rejCancel">Keep match</button><button class="btn dk-solid grow" style="padding:0 12px" data-act="rejConfirm">Yes, reject</button></div></section></div>` : '';
+  return bar('Review', {back:'go', arg:'m3', cancel:1}) + `<div class="body has-foot">
+  <div class="col" style="gap:4px"><h2 class="h3">Is this the same problem?</h2><p class="muted">Check your report against case ${c.id}, reported by ${c.by} ${at}.</p></div>
+  ${summary}
+  <div class="rvw">
+   <button class="rvw-t" data-act="tog" data-arg="cmp" aria-expanded="${!!st.ui.cmp}"><span class="rvw-l" style="padding:12px;font-size:16px;line-height:24px">Compare details<span class="ms chev" aria-hidden="true">expand_more</span></span></button>
+   ${st.ui.cmp ? rv('cmp', `<div>
+   <div class="rvw-h" style="border-top:1px solid var(--line2)"><div class="me">${ic('person')}Your request</div><div class="them">${ic('folder_open')}Case ${c.id}</div></div>
+   <div class="rvw-r"><div class="rvw-l"><span>Photos</span><span class="sm muted" style="font-weight:400">Tap to enlarge</span></div><div class="rvw-v"><div>${thumbs('r')}</div><div>${thumbs('c')}</div></div></div>
+   ${rows.map(x => `<div class="rvw-r${isDiff(x) ? ' diff' : ''}"><div class="rvw-l"><span>${x[0]}</span>${tag(x)}</div><div class="rvw-v"><div>${x[1]}</div><div>${x[2]}</div></div></div>`).join('')}
+  </div>`) : ''}
+  </div>
+  <div class="col"><label class="fl" for="why">Why isn’t this a match? <span class="req">*</span><span class="sr" style="position:absolute;left:-9999px">required</span></label><textarea id="why" data-in="why1" required aria-required="true" placeholder="For example: different machine">${esc(st.ui.why1 || '')}</textarea></div>
+  <div class="foot"><button class="btn s-err full" id="rejBtn" data-act="rejStart" ${(st.ui.why1 || '').trim() ? '' : 'disabled'}>Reject match</button></div></div>${dlg}${lbx}`;
+}
+function s1Linked() {
+  const c = match();
+  return bar('My request', {cancel:1}) + `<div class="body has-foot"><div class="card">${agent()}
+  <div class="status"><span class="icn">${ic('link')}</span><div><p class="h3">Linked to case ${c.id}</p><p class="muted">Your request has been linked to the open case.</p></div></div>
+  <div class="sep"></div>${dl([['Status', `<span class="pill-row"><span class="badge b-info">${c.status}</span><span class="nw">${c.sNote}</span></span>`], ['Next update', c.next]])}</div>
+  ${caseCard(c, !st.ui.full)}
+  <div class="foot"><button class="btn subtle full" data-act="tog" data-arg="full" aria-expanded="${!!st.ui.full}">${st.ui.full ? 'Show less' : 'View full case'}</button>
+  <button class="btn ghost full" data-act="off">${ic('link_off')}Unlink</button></div></div>`;
+}
+function s1NewCase() {
+  const d = D.s1, c = match();
+  return bar('My request', {cancel:1}) + `<div class="body"><div class="card">${agent()}
+  <p class="h3">Match removed, new case created</p>
+  <p class="muted">The link to ${c.id} has been removed. Case ${d.newCase} has been created for washing machine B, and your request continues.</p></div>
+  <div class="card"><div class="status"><span class="icn">${ic('engineering')}</span><div><p class="lab2">Status</p><p class="h3">Engineer arrives today 14:00</p></div></div>
+  <div class="sep"></div><div class="lab2">Approved route</div>${dl([['Supplier', d.route.supplier], ['Repair', d.route.repair], ['Visit', d.route.visit], ['Approved by', `${d.route.approver}, ${d.route.at}`]])}</div>
+  ${tlFold('tl', `Case ${d.newCase}`, d.tl)}
+  <div class="card">${tog('det', 'Request details')}${st.ui.det ? rv('det', dl([['Asset', `${d.req.asset} · ${d.req.no}`], ['Location', d.req.loc], ['Problem', d.req.prob], ['Reported', d.req.when]])) : ''}</div>
+  <div class="card">${tog('aud', `Audit trail · ${d.audit}`)}${st.ui.aud ? rv('aud', `<ul class="log">
+   <li><span class="tm">08:52</span><span><b>You</b> rejected the link to case ${c.id}. Reason: “${esc(st.ui.why1 || 'No reason given')}”</span></li>
+   <li><span class="tm">08:52</span><span><b>${AGENT}</b> removed the link to ${c.id}</span></li>
+   <li><span class="tm">08:52</span><span><b>${AGENT}</b> created case ${d.newCase} for washing machine B</span></li>
+   <li><span class="tm">08:53</span><span><b>Ilse Bakker</b> approved the route</span></li></ul>`) : ''}</div></div>`;
+}
+
+/* ---------- Scenario 2 (Person with authority) ---------- */
+const need = () => { const n = D.s2.need, [site, room] = n.loc.split(' · '), ini = n.by.split(' ').map(w => w[0]).join('');
+  const fact = (lead, main, sub, label) => `<li class="fact"><span class="fact-i">${lead}</span><span class="col" style="gap:0"><span class="sr-l">${label}</span><span style="font-weight:600">${main}</span><span class="sm muted">${sub}</span></span></li>`;
+  return `<div class="card"><div class="row" style="gap:8px;align-items:flex-start"><p class="h4 grow">${n.prob.replace(/ with error \w+$/, '')}</p><span class="dcode"><span class="sm muted nw">Machine shows</span><span class="lcd" aria-label="display code F24">F24</span></span></div>
+  <ul class="facts">${fact(ic('local_laundry_service'), n.asset, `Asset no. ${n.no}`, 'Asset')}${fact(ic('location_on'), site, room, 'Location')}${fact(`<span class="av">${ini}</span>`, n.by, `Reported ${D.s2.when[st.p].toLowerCase()}`, 'Reported by')}</ul></div>`; };
+
+function s2Queue() {
+  const n = D.s2.need;
+  return bar('Requests') + `<div class="body"><h2 class="h2">Good ${st.p === 1 ? 'morning' : 'afternoon'}, Ilse</h2><p class="muted" style="margin-top:-8px">4 requests at your locations</p>
+  <button class="qi" data-act="go" data-arg="${st.ui.back || 'm2'}"><div class="row between"><span class="t">${n.asset} repair</span>${!st.ui.back ? `<span class="badge" style="background:var(--lilac);color:var(--ink)">${ic('auto_awesome')}<span style="position:absolute;left:-9999px">${AGENT}</span>Processing</span>` : st.ui.back !== 'm5' ? '<span class="badge b-warn">Needs you</span>' : st.p === 1 ? '<span class="badge b-out">Ordered</span>' : '<span class="badge b-warn">Waiting</span>'}</div><span class="muted">${n.loc}</span><span class="sm muted">Reported ${D.s2.when[st.p].toLowerCase()} by ${n.by}</span></button>
+  ${D.s2.queue.map(q => `<button class="qi" data-act="off"><div class="row between"><span class="t">${q.t}</span><span class="badge ${q.badge[0]}">${q.badge[1]}</span></div><span class="muted">${q.loc}</span><span class="sm muted">${q.meta}</span></button>`).join('')}</div>
+  ${st.ui.notif ? `<button class="notif" data-act="go" data-arg="m2" aria-label="Notification from Elari: New request. ${AGENT}: ${n.asset} repair at De Linde has been received and is being processed."><span class="appic" aria-hidden="true">e</span><span><span class="nh"><span>Elari</span><span>now</span></span><span class="nt">New request</span><span class="nb">${AGENT}: ${n.asset} repair at De Linde has been received and is being processed.</span></span></button>` : ''}`;
+}
+function s2Checks(list, k, flagLast) {
+  return list.map((x, i) => ({t:x.t, n: i < k ? (typeof x.n === 'object' ? x.n[st.p] : x.n) : '', s: i < k ? (flagLast && i === list.length - 1 ? 'flag' : 'done') : i === k ? 'work' : 'wait', fresh: st.anim === 'k' && i === k - 1}));
+}
+function s2Progress() {
+  const k = st.ui.k || 0, L = D.s2.checks1;
+  return bar(D.s2.need.asset, {back:'go', arg:'m1'}) + `<div class="body">${need()}
+  <div class="card"><div class="row between">${agent()}<span class="sm muted">${Math.min(k, 4)} of 4 checks</span></div>
+  <p class="h4">${k < 4 ? 'Checking the route' : 'Checks done'}</p>${steps(s2Checks(L, k))}</div></div>`;
+}
+function s2Proposal() {
+  const r = D.s2.route;
+  return s2Progress() + `<div class="scrim"><section class="sheet has-foot" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="grab"></div>
+  <div class="row between">${agent()}<span class="sm muted">Proposal</span></div>
+  <div class="col" style="gap:2px"><h2 class="h3" id="pt">Repair washing machine B</h2><p class="sm muted">De Linde · stops mid-cycle, error F24</p></div>
+  <div class="card soft"><div class="row between" style="align-items:flex-start;gap:12px"><div><p class="h4">${r.supplier}</p><p class="sm muted">${r.repair}</p></div><p class="price nw">${r.cost}</p></div>
+  <div class="sep"></div><div class="row" style="align-items:flex-start;gap:12px"><div class="grow"><p class="lab2">Visit</p><p style="font-weight:600">${r.visit}</p></div><div class="grow"><p class="lab2">Budget left afterwards</p><p style="font-weight:600">${r.left} <span class="sm muted" style="font-weight:400">of ${r.of}</span></p></div></div></div>
+  <div class="card" style="padding:4px 16px">${tog('chk', `<span class="row">${ic('verified')}5 checks passed</span>`, `<span class="sm muted" style="font-weight:400;margin-left:auto;margin-right:4px">Details</span>`)}${st.ui.chk ? rv('chk', `<div class="col" style="gap:12px;padding-bottom:12px">${dl([['Contract', r.contract], ['Payment', r.pay]])}<ul class="steps">${D.s2.passed.map(x => `<li class="st-done"><span class="ico">${ic('check')}</span><div><div class="t">${x.t}</div><div class="n">Source: ${x.src}</div></div></li>`).join('')}</ul><p class="row sm muted">${ic('history')}${D.s2.track}</p></div>`) : ''}</div>
+  <div class="foot"><button class="btn solid full" data-act="go" data-arg="m5">Accept</button>
+  <button class="btn subtle full" data-act="off">Edit proposal</button>
+  <div class="row" style="gap:8px"><button class="btn subtle grow" style="padding:0 12px" data-act="off">Ask a question</button><button class="btn o-err grow" style="padding:0 12px" data-act="off">Reject proposal</button></div></div>
+  </section></div>`;
+}
+function s2Done() {
+  return bar(D.s2.need.asset, {back:'home'}) + `<div class="body"><div class="card"><div class="status"><span class="icn">${ic('engineering')}</span><div><p class="lab2">Status</p><p class="h3">Engineer arrives today 14:00</p></div></div>
+  <div class="sep"></div><p class="row">${ic('check_circle')}Route approved. Fulfilment is underway.</p><p class="row">${ic('notifications')}Maria Jansen has been notified.</p></div>
+  ${tlFold('tl', 'Timeline', D.s2.tl1)}</div>`;
+}
+function s2Compare() {
+  const R = D.s2.routes, sel = st.ui.route, ok = !!sel, K = ['A', 'B'], eur = s => +String(s).replace(/\D/g, '');
+  /* at-a-glance comparison: same three rows in both cards, the better value on each row marked green */
+  const rows = [
+    {i:'euro', v:k => R[k].cost, best: eur(R.A.cost) <= eur(R.B.cost) ? 'A' : 'B'},
+    {i:'schedule', v:k => R[k].visit, best: R.A.vh <= R.B.vh ? 'A' : 'B'},
+    {i:'build', v:k => R[k].rep ? `Fixed it ${R[k].rep}×` : 'New to it', best: R.A.rep >= R.B.rep ? 'A' : 'B'}
+  ];
+  const card = k => `<label class="pick"><input type="radio" name="route" value="${k}" data-in="route" ${sel === k ? 'checked' : ''}>
+   <span class="row" style="min-height:28px;gap:8px">${k === 'A' ? '<span class="badge b-new">Suggested</span>' : ''}<span class="rdot" aria-hidden="true"></span></span>
+   <span class="h4 pick-n">${R[k].supplier}</span>
+   <span class="gr" title="Google reviews"><span class="gr-s" aria-hidden="true">★</span><b>${R[k].rt.toFixed(1)}</b><span class="muted" aria-hidden="true">(${R[k].rv})</span><span class="sr-l">out of 5 on Google, ${R[k].rv} reviews</span></span>
+   ${rows.map(r => `<span class="pick-r${r.best === k ? ' best' : ''}">${ic(r.i)}<span>${r.v(k)}${r.best === k ? '<span class="sr-l"> (better)</span>' : ''}</span></span>`).join('')}</label>`;
+  return bar(D.s2.need.asset, {back:'home'}) + `<div class="body">${agent()}
+  <div class="col" style="gap:4px"><h2 class="h3">Choose a supplier</h2><p class="muted">Both fit the policy and budget. Each is better at something else.</p></div>
+  <fieldset class="rc-g"><legend class="sr-l">Choose a supplier</legend>${card('A')}${card('B')}</fieldset>
+  <div class="col"><label class="fl" for="why2">Reason for your choice</label><textarea id="why2" data-in="why2" placeholder="Why this supplier? For example: needed back today" style="min-height:64px">${esc(st.ui.why2 || '')}</textarea></div>
+  <button class="btn solid full" id="confirm" data-act="confirm2" ${ok ? '' : 'disabled'}>Confirm</button></div>`;
+}
+function s2Rerun() {
+  const k = st.ui.k || 0;
+  return bar(D.s2.need.asset) + `<div class="body"><div class="card"><div class="row between">${agent()}<span class="sm muted">${Math.min(k, 3)} of 3 checks</span></div>
+  <p class="h4">Checking the route you chose: ${D.s2.routes.B.supplier}</p>${steps(s2Checks(D.s2.rerun, k, true))}</div></div>`;
+}
+function s2Safety() {
+  const S = D.s2.safety;
+  return bar(D.s2.need.asset, {back:'home'}) + `<div class="body"><div class="card">${agent()}
+  <p class="h3">Safety check can’t be confirmed</p>
+  <p>Route changed to ${D.s2.routes.B.supplier}. I can’t confirm that the earlier safety check for washing machine B still applies.</p>
+  <p class="muted">The last safety check (${S.last}) was signed off for repairs by ${D.s2.routes.A.supplier}. It doesn’t say whether it covers a repair by ${D.s2.routes.B.supplier}.</p>
+  ${steps(s2Checks(D.s2.rerun, 3, true))}</div>
+  <div class="card soft"><p>This needs sign-off from the person responsible for technical safety at De Linde.</p>
+  <button class="btn solid full" data-act="go" data-arg="m4">Hand off</button></div></div>`;
+}
+const cdText = () => { const ms = Math.max(0, st.ui.dl - (st.paused || Date.now())), s = Math.floor(ms / 1000); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+function s2Handover() {
+  const S = D.s2.safety;
+  return s2Safety() + `<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="ht"><div class="grab"></div>
+  <h2 class="h3" id="ht">Hand off the safety check</h2>
+  <div class="row"><span class="av">${S.initials}</span><div><p style="font-weight:600">${S.expert}</p><p class="sm muted">${S.role}</p></div></div>
+  <p class="muted">${S.expert.split(' ')[0]} signs off technical safety for laundry equipment at De Linde.</p>
+  <div class="card soft"><p class="lab2">Sent with the question</p><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
+  <li>Does the safety check of ${S.last} still apply to a repair by ${D.s2.routes.B.supplier}?</li><li>The request and the chosen route</li>${(st.ui.why2 || '').trim() ? `<li>Your reason: “${esc(st.ui.why2)}”</li>` : ''}<li>The last safety check (${S.last})</li><li>The checks ${AGENT} ran</li></ul></div>
+  <div class="row">${ic('timer')}<span>24-hour window · <b class="cd" data-cd>${cdText()}</b> left</span></div>
+  <button class="btn solid full" data-act="go" data-arg="m5">Hand off to ${S.expert.split(' ')[0]}</button>
+  <button class="btn ghost full" data-act="go" data-arg="m3s">Cancel</button></section></div>`;
+}
+function s2Waiting() {
+  const S = D.s2.safety, B = D.s2.routes.B;
+  const list = [
+    {t:'Reported', who:'Maria Jansen', when:'Yesterday 20:05', why:'Washing machine B stops mid-cycle', s:'done'},
+    {t:'Route chosen', who:`You, changed from ${AGENT}’s suggestion`, when:'14:03', why:`${B.supplier}.${(st.ui.why2 || '').trim() ? ` Your reason: “${esc(st.ui.why2)}”` : ''}`, s:'done'},
+    {t:'Approved', who:'You', when:'14:03', why:`${B.cost} is within your approval limit`, s:'done'},
+    {t:'Safety check', who:S.expert, when:'18 h left', why:'Does the earlier safety check still apply?', s:'cur'},
+    {t:'Ordered', who:AGENT, when:`Expected by ${S.due.toLowerCase()}`, why:`Order to ${B.supplier} after sign-off`, s:'next'},
+    {t:'Done', who:B.supplier, when:'After the order', why:'Engineer visit to repair the machine', s:'next'},
+    {t:'Booked', who:AGENT, when:'After the visit', why:'Cost booked to the maintenance budget De Linde 2026', s:'next'}
+  ];
+  return bar(D.s2.need.asset, {back:'home'}) + `<div class="body"><div class="card"><div class="status"><span class="icn">${ic('hourglass_top')}</span><div><p class="lab2">Status</p><p class="h3">Waiting for safety sign-off</p></div></div>
+  <p class="muted">Next step: order to ${B.supplier}, expected by ${S.due.toLowerCase()}.</p>
+  <div class="sep"></div><p class="row">${ic('check_circle')}Route changed to ${B.supplier} and logged with your reason.</p></div>
+  <div class="card"><div class="row between"><p class="h4">Safety sign-off</p><span class="badge b-warn">Waiting</span></div>
+  <div class="row"><span class="av">${S.initials}</span><div><p style="font-weight:600">${S.expert}</p><p class="sm muted">Holds the safety sign-off</p></div></div>
+  <div><p class="lab2">Time left in the 24-hour window</p><p class="big cd" data-cd>${cdText()}</p></div>
+  ${dl([['Reminder', `To ${S.expert.split(' ')[0]}, ${S.remind.toLowerCase()}`], ['Escalation', `To ${S.esc}, ${S.escAt.toLowerCase()}`], ['Fulfilment', 'Starts once the safety sign-off is received']])}</div>
+  ${tlFold('tl', 'Timeline', list)}</div>`;
+}
+
+/* ---------- paths: ordered screens per session and path ---------- */
+const P = {
+  '1-1': [
+    {id:'m0', m:'Start', time:'08:46', r:s1Start},
+    {id:'m1', m:'Moment 1', time:'08:47', r:s1Processing, in:() => later(2400, () => go('m2'))},
+    {id:'m2', m:'Moment 2', time:'08:47', r:s1Checking, in:procRun},
+    {id:'m3', m:'Moment 3', time:'08:48', r:s1Checking, in:startConfirm},
+    {id:'m4', m:'Moment 4', time:'08:49', r:s1Compare},
+    {id:'m5', m:'Moment 5', time:'08:50', r:s1Linked},
+    {id:'end', m:'Test complete', time:'08:50', r:sEnd, extra:true}
+  ],
+  '1-2': [
+    {id:'m0', m:'Start', time:'08:46', r:s1Start},
+    {id:'m1', m:'Moment 1', time:'08:47', r:s1Processing, in:() => later(2400, () => go('m2'))},
+    {id:'m2', m:'Moment 2', time:'08:47', r:s1Checking, in:procRun},
+    {id:'m3', m:'Moment 3', time:'08:48', r:s1Checking, in:startConfirm},
+    {id:'m4', m:'Moment 4', time:'08:50', r:s1Compare},
+    {id:'m5', m:'Moment 5', time:'08:53', r:s1NewCase},
+    {id:'kept', m:'Moment 5 (match kept: outcome not in the table)', time:'08:50', r:s1Linked, extra:true},
+    {id:'end', m:'Test complete', time:'08:50', r:sEnd, extra:true}
+  ],
+  '2-1': [
+    {id:'m1', m:'Moment 1', time:'07:50', r:s2Queue, in:() => { if (!st.ui.back) later(700, () => { st.ui.notif = true; render(); }); }},
+    {id:'m2', m:'Moment 2', time:'07:51', r:s2Progress, in:() => tick(4, 'm3')},
+    {id:'m3', m:'Moments 3–4', time:'07:52', r:s2Proposal, in:() => { st.ui.k = 4; }},
+    {id:'m5', m:'Moment 5', time:'07:53', r:s2Done}
+  ],
+  '2-2': [
+    {id:'m1', m:'Moment 1', time:'14:01', r:s2Queue, in:() => { if (!st.ui.back) later(700, () => { st.ui.notif = true; render(); }); }},
+    {id:'m2', m:'Moment 2', time:'14:01', r:s2Progress, in:() => tick(4, 'm3')},
+    {id:'m3', m:'Moment 3', time:'14:02', r:s2Compare},
+    {id:'m2r', m:'Moment 2 (re-run after route correction)', time:'14:03', r:s2Rerun, in:() => tick(3, 'm3s')},
+    {id:'m3s', m:'Moment 3 (safety flag after re-run)', time:'14:03', r:s2Safety},
+    {id:'m4', m:'Moment 4', time:'14:04', r:s2Handover, in:startCd},
+    {id:'m5', m:'Moment 5', time:'14:04', r:s2Waiting, in:startCd}
+  ]
+};
+const PN = {1:'Path 1', 2:'Path 2'};
+function startCd() { if (!st.ui.dl) st.ui.dl = Date.now() + (17 * 3600 + 58 * 60) * 1000; later(0, cdLoop); }
+function cdLoop() { document.querySelectorAll('[data-cd]').forEach(e => e.textContent = cdText()); later(1000, cdLoop); }
+/* check pacing: slow enough for a participant to read each result, and to see "Checks done" before the next screen */
+function tick(n, next) { st.ui.k = 0; const step = () => { st.ui.k++; st.anim = 'k'; render(); if (st.ui.k < n) later(2000, step); else later(2500, () => go(next)); }; later(1500, step); }
+
+const OV = [s1Match, s2Proposal, s2Handover]; // screens that open a sheet over the previous screen
+const path = () => P[`${st.s}-${st.p}`];
+const scr = () => path().find(x => x.id === st.id);
+function go(id) { clear(); st.id = id; st.msg = ''; const s = scr(); st.ui.lb = null; if (id !== 'm4') st.ui.rej = false; if (s.in === startConfirm) st.ui.cfStart = Date.now(); st.enter = OV.includes(s.r) ? 'ov' : 'pg'; if (s.id === 'm2' || s.id === 'm2r') { st.ui.k = 0; st.ui.pi = 0; } if (st.s === 1 && !['m0', 'm1', 'm2'].includes(s.id)) st.ui.k = 1; render(); if (s.in) s.in(); const sc = document.querySelector('.body'); if (sc) sc.scrollTop = 0; }
+function start(s, p) { clear(); st.view = 'proto'; st.s = s; st.p = p; st.ui = {}; go(path()[0].id); }
+
+/* ---------- render ---------- */
+function render() {
+  const app = document.getElementById('app');
+  if (st.view === 'select') {
+    app.innerHTML = `<main class="sel"><h1>Select scenario</h1>${Object.keys(D).map((k, i) => `<button data-act="session" data-arg="${i + 1}">Scenario ${i + 1}</button>`).join('')}</main>`;
+    return;
+  }
+  const s = scr(), label = `Scenario ${st.s} · ${PN[st.p]} · ${s.m}`;
+  const keepFocus = document.activeElement && document.activeElement.id;
+  const scrollY = document.querySelector('.sheet') ? document.querySelector('.sheet').scrollTop : (document.querySelector('.body') || {}).scrollTop;
+  app.innerHTML = `<div class="stage">
+  <div class="fac ${st.hide ? 'hidden' : ''}" aria-label="Facilitator controls">
+   <span class="lab" id="lab">${label}</span>
+   <button data-act="path" data-arg="1" aria-pressed="${st.p === 1}">Path 1</button><button data-act="path" data-arg="2" aria-pressed="${st.p === 2}">Path 2</button>
+   <button data-act="step" data-arg="-1" aria-label="Previous screen">◀</button><button data-act="pause" aria-pressed="${!!st.paused}" aria-label="${st.paused ? 'Resume auto-advance' : 'Pause auto-advance'}">${st.paused ? 'Paused · resume' : 'Pause'}</button><button data-act="step" data-arg="1" aria-label="Next screen">▶</button>
+   <button data-act="restart">Restart</button><button data-act="sessions">Sessions</button>
+   <button class="show" data-act="hide">${st.hide ? 'Show controls' : 'Hide'}</button>
+   ${st.msg ? `<span class="msg" role="status">${st.msg}</span>` : ''}</div>
+  <div class="phone-wrap"><div class="phone"><div class="scr" data-screen="${label}">
+   <div class="sb"><span>${s.time}</span><span>${ic('signal_cellular_alt')}${ic('wifi')}${ic('battery_full')}</span></div>
+   <div class="view${st.enter ? ' enter-' + st.enter : ''}">${s.r()}</div><div class="home"></div></div></div></div></div>`;
+  fit();
+  st.enter = null; st.anim = null;
+  const sh = document.querySelector('.sheet') || document.querySelector('.body');
+  if (sh && scrollY) sh.scrollTop = scrollY;
+  if (keepFocus) { const e = document.getElementById(keepFocus); if (e) e.focus(); }
+}
+function fit() {
+  const ph = document.querySelector('.phone'), w = document.querySelector('.phone-wrap'), f = document.querySelector('.fac');
+  if (!ph) return;
+  const avail = innerHeight - (f ? f.offsetHeight : 0) - 40, sc = Math.min(1, avail / 868, (innerWidth - 24) / 414);
+  ph.style.transform = `scale(${sc})`; w.style.width = 414 * sc + 'px'; w.style.height = 868 * sc + 'px';
+}
+addEventListener('resize', fit);
+
+/* ---------- actions ---------- */
+const A = {
+  session: a => start(+a, 1),
+  sessions: () => { clear(); st.view = 'select'; render(); },
+  path: a => start(st.s, +a),
+  restart: () => start(st.s, st.p),
+  hide: () => { st.hide = !st.hide; render(); },
+  pause: () => {
+    if (!st.paused) { const now = Date.now(); st.pend = st.timers.map(t => ({fn:t.fn, ms:Math.max(0, t.due - now)})); st.timers.forEach(t => clearTimeout(t.id)); st.timers = []; st.paused = now; }
+    else { const p = st.pend, gap = Date.now() - st.paused; st.paused = false; st.pend = []; if (st.ui.dl) st.ui.dl += gap; if (st.ui.cfStart) st.ui.cfStart += gap; if (st.ui.ujStart) st.ui.ujStart += gap; p.forEach(x => later(x.ms, x.fn)); }
+    render();
+  },
+  step: a => { const L = path().filter(x => !x.extra); let i = L.findIndex(x => x.id === st.id); if (i < 0) i = L.length - 1; const j = Math.max(0, Math.min(L.length - 1, i + +a)); if (L[j].id === 'm3' && st.s === 2) st.ui.k = 4; go(L[j].id); },
+  go: a => go(a),
+  cancelReq: () => start(st.s, st.p), // cancelling always returns to the first screen (with Submit request), state cleared
+  finish: () => { st.ui.conf = null; go('end'); },
+  off: () => { st.msg = 'Not part of this path in the table: nothing happens.'; render(); },
+  tog: a => { st.ui[a] = !st.ui[a]; st.anim = st.ui[a] ? a : null; render(); },
+  submit1: () => { st.ui.sub = true; render(); later(2400, () => go('m2')); },
+  keep: () => st.p === 1 ? go('m5') : go('kept'),
+  home: () => { st.ui.back = st.id; st.ui.notif = false; go('m1'); },
+  rejStart: () => { if (st.id !== 'm4') { go('m4'); return; } st.ui.rej = true; st.ui.ujStart = Date.now(); st.anim = 'dlg'; render(); later(UJ, () => A.rejConfirm()); ujLoop(); },
+  photo: a => { const [s, i] = a.split('-'); st.ui.lb = {s, i: +i}; st.anim = 'lb'; render(); },
+  lbClose: () => { st.ui.lb = null; render(); },
+  lbNav: a => { st.ui.lb.i = (st.ui.lb.i + +a + 2) % 2; render(); },
+  rejCancel: () => { clear(); st.ui.rej = false; st.ui.ujStart = null; render(); },
+  rejConfirm: () => { clear(); st.ui.rej = false; st.ui.ujStart = null; st.p === 2 ? go('m5') : A.off(); },
+  confirm2: () => st.ui.route === 'B' ? go('m2r') : A.off()
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t || t.disabled) return;
+  A[t.dataset.act](t.dataset.arg);
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.in; if (!k) return;
+  st.ui[k] = e.target.value;
+  if (k === 'route') { render(); return; }
+  const c = document.getElementById('confirm');
+  if (c && k === 'why2') c.disabled = !st.ui.route;
+  const rb = document.getElementById('rejBtn');
+  if (rb && k === 'why1') rb.disabled = !st.ui.why1.trim();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && st.view === 'proto') { if (st.ui.lb) { A.lbClose(); return; } if (st.ui.rej && st.id === 'm4') { A.rejCancel(); return; } }
+  if (st.view !== 'proto' || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'h' || e.key === 'H') A.hide();
+  if (e.key === 'p' || e.key === 'P') A.pause();
+  if (e.key === 'ArrowRight') A.step(1);
+  if (e.key === 'ArrowLeft') A.step(-1);
+});
+render();
+}
+</script>
+</body>
+</html>
