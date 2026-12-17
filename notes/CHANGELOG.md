@@ -9,5 +9,6 @@
 |---|----|------|---------|------|--------|
 | 1 | 2026-12-17-moment3-hold-timer | 2026-12-17 | Moment 3 auto-close pauses while "See details of my case" is open; snackbar stays visible | [note](2026-12-17-moment3-hold-timer.md) | active |
 | 2 | 2026-12-17-harden-edge-cases | 2026-12-17 | Keyboard focus and Escape in sheets, auto-pause on hidden tab, no NaN countdown, reduced-motion progress line, offline icon fallback, long-input wrap, double-click guard | [note](2026-12-17-harden-edge-cases.md) | active |
+| 3 | 2026-12-17-clarify-ux-copy | 2026-12-17 | Clearer UX copy: action-named buttons, "request" not "case" for the participant's own report, reason helper on Reject, optional marker, plainer status lines | [note](2026-12-17-clarify-ux-copy.md) | active |
 
 Status values: `active` (reapply after every export), `upstreamed` (now in the Claude source, skip it), `dropped` (no longer wanted, skip it).

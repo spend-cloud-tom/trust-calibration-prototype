@@ -22,7 +22,7 @@ Cause: Moment 3 (Scenario 1, both paths) has a 30-second auto-accept timer (`CF 
 ## Intended behaviour after the fix
 
 - While the "Your request" sheet is open on Moment 3, the auto-close timer is **on hold**. The time left is kept, not reset.
-- The snackbar moves to the bottom of the screen, above the sheet (z-index 6). It reads "Paused while you view your request. This page closes automatically once you're back." Its progress bar is frozen.
+- The snackbar moves to the bottom of the screen, above the sheet (z-index 6). It reads "Paused while you view your request. The timer continues when you close it." (text updated by 2026-12-17-clarify-ux-copy, reapply that after this one) Its progress bar is frozen.
 - When the sheet closes, the timer resumes with the time that was left (example: opened at 10 s → closes 20 s after the sheet is closed).
 - The facilitator **Pause** button and the sheet hold can overlap. Timers only resume when both are released.
 - Navigating away (◀ ▶, Restart, Sessions, any `go()`) closes the sheet and releases the hold, so it can't leak to the next screen.
