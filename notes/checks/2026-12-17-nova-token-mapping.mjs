@@ -18,6 +18,8 @@ const pal = new Set(`faf6ff f2e9ff e8d7ff ccb9ff ac8bf3 8a5fca 6d5398 4e3e67 2c2
 const off = [...src.matchAll(/#([0-9a-fA-F]{3,8})\b/g)].map(m => { let h = m[1].toLowerCase(); if (h.length === 3) h = [...h].map(c => c + c).join(''); return h.slice(0, 6); }).filter(h => !pal.has(h));
 check('every colour is a Nova primitive (iOS notification excepted)', off.length === 0, [...new Set(off)].join(','));
 check('Inter 500 not loaded', !src.includes('Inter:wght@400;500'));
+const selfRef = src.match(/(--[\w-]+):var\(\1\)/);
+check('no custom property refers to itself (that silently kills every animation using it)', !selfRef, selfRef?.[0]);
 
 const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 1000 } });
 const errs = []; pg.on('pageerror', e => errs.push(e.message));
@@ -25,6 +27,7 @@ await pg.clock.install();
 await pg.goto(url);
 const cs = (sel, prop) => pg.$eval(sel, (e, p) => getComputedStyle(e)[p], prop);
 
+check('duration tokens resolve (animations and transitions run)', await pg.evaluate(() => ['--ui-duration-fast', '--ui-duration', '--ui-duration-slow'].every(v => /s$/.test(getComputedStyle(document.documentElement).getPropertyValue(v).trim()))));
 check('Nuxt UI tokens resolve on :root', await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-text-muted').trim()) === '#606467');
 
 await pg.click('text=Scenario 1'); await pg.click('[data-act=pause]');

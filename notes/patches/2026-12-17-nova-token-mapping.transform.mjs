@@ -129,7 +129,9 @@ css('font-size:16px;line-height:22px;resize:vertical', 'font-size:16px;line-heig
 // motion → Nova durations (fast .08 press, .24 state, .3 moderate, .48 entrances)
 for (const [a,b] of [['.32s','var(--ui-duration-moderate)'],['.28s','var(--ui-duration-moderate)'],['.36s','var(--ui-duration-moderate)'],['.4s','var(--ui-duration-slow)'],['.56s','var(--ui-duration-slow)'],['.6s','var(--ui-duration-slow)'],['.48s','var(--ui-duration-slow)'],['.12s','var(--ui-duration-fast)'],['.08s','var(--ui-duration-fast)'],['.24s','var(--ui-duration)']])
   head = head.replace(new RegExp(`(?<![\\d.])\\${a}(?![\\d])`,'g'), b);
-head = head.replace('visibility 0s var(--ui-duration-slow)', 'visibility 0s var(--ui-duration-slow)');
+// the loop above also hits the token definitions in :root; put their literal values back (a self-referencing var() kills every animation)
+head = head.replace('--ui-duration-fast:var(--ui-duration-fast);--ui-duration:var(--ui-duration);', '--ui-duration-fast:.08s;--ui-duration:.24s;').replace('--ui-duration-slow:var(--ui-duration-slow)', '--ui-duration-slow:.48s');
+if (/(--[\w-]+):var\(\1\)/.test(head)) throw new Error('self-referencing custom property');
 s = head + rest;
 // JS: sheet slide-in uses the same entrance duration
 s = s.replace("'animation:up .56s var(--ease-out)'", "'animation:up var(--ui-duration-slow) var(--ease-out)'");

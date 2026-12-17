@@ -47,5 +47,8 @@ By hand:
 8. Toast `13px/18px weight 500` → `14px/20px weight 600`; drop `500` from the Inter font URL. Textarea line height 22px → 24px.
 9. `.fac` max-width 760px → 960px.
 
+## Fixed later the same day
+The first version's duration swap also rewrote the token definitions in `:root` into self-references (`--ui-duration:var(--ui-duration)`). Those are invalid, so every animation and transition using them was silently dropped. Tom saw it as overlapping text in the Scenario 1 Moment 2 ticker. The transform script now puts the literal values back and stops if any custom property refers to itself. The check tests for it.
+
 ## Verify
 `cd <folder with playwright> && node /home/tom/projects/trust-calibration-prototype/notes/checks/2026-12-17-nova-token-mapping.mjs`. All lines should be PASS. Also run the other checks in `notes/checks/`, because this change touches shared CSS.
