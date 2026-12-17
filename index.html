@@ -753,7 +753,8 @@ const OV = [s1Match, s2Proposal, s2Handover]; // screens that open a sheet over 
 const path = () => P[`${st.s}-${st.p}`];
 const scr = () => path().find(x => x.id === st.id);
 function go(id) { clear(); st.id = id; st.msg = ''; const s = scr(); st.ui.lb = null; st.ui.mine = false; if (id !== 'm4') st.ui.rej = false; if (s.in === startConfirm) st.ui.cfStart = Date.now(); st.enter = OV.includes(s.r) ? 'ov' : 'pg'; if (s.id === 'm2' || s.id === 'm2r') { st.ui.k = 0; st.ui.pi = 0; } if (st.s === 1 && !['m0', 'm1', 'm2'].includes(s.id)) st.ui.k = 1; render(); if (s.in) s.in(); const sc = document.querySelector('.body'); if (sc) sc.scrollTop = 0; }
-function start(s, p) { clear(); st.view = 'proto'; st.s = s; st.p = p; st.ui = {}; go(path()[0].id); }
+/* a new session, path or restart always begins running: a facilitator pause from the previous run doesn't carry over */
+function start(s, p) { clear(); st.paused = false; st.hold = false; st.frozeAt = false; st.autoPaused = false; st.view = 'proto'; st.s = s; st.p = p; st.ui = {}; go(path()[0].id); }
 
 /* ---------- render ---------- */
 function render() {

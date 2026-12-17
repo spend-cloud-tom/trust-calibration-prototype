@@ -21,7 +21,7 @@ await expect('reaches Moment 3', 'Moment 3');
 
 // 10 s pass, then the sheet holds the 30 s timer
 await pg.clock.runFor(10000);
-await pg.click('text=See details of my case');
+await pg.click('.qi[data-act=tog][data-arg=mine]');
 const held = await pg.isVisible('.snack.held'); if (!held) fail++;
 console.log(`${held ? 'PASS' : 'FAIL'} paused snackbar visible above the sheet`);
 await pg.clock.runFor(60000);
@@ -37,7 +37,7 @@ await expect('auto-closes once the remaining 20 s run out', 'Test complete');
 // facilitator Pause overlapping the sheet hold
 await pg.click('text=Restart');
 await toMoment3();
-await pg.click('[data-act=pause]'); await pg.click('text=See details of my case');
+await pg.click('[data-act=pause]'); await pg.click('.qi[data-act=tog][data-arg=mine]');
 await pg.clock.runFor(40000); await pg.click('[data-act=pause]'); await pg.clock.runFor(40000);
 await expect('unpausing with the sheet open keeps the hold', 'Moment 3');
 await closeSheet(); await pg.clock.runFor(29000);

@@ -24,7 +24,7 @@ const toMoment3 = async pg => { await pg.click('text=Submit request'); await pg.
 // 2. Double-click on "Submit request" does not also click the next screen
 { const pg = await page(); await pg.goto(url);
   await pg.click('text=Scenario 1'); await toMoment3(pg);
-  await pg.dblclick('text=See details of my case');
+  await pg.dblclick('.qi[data-act=tog][data-arg=mine]');
   ok('double-click opens the sheet once (sheet stays open)', await pg.isVisible('#myt'));
   await pg.close(); }
 
