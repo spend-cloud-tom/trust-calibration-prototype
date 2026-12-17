@@ -14,5 +14,6 @@
 | 5 | 2026-12-17-layout-pass | 2026-12-17 | Layout pass: codes and dates never split across lines, no "Status" eyebrow on status cards, Request details + Audit trail in one card, tighter request list with top-aligned badges | [note](2026-12-17-layout-pass.md) | active |
 | 6 | 2026-12-17-step-state-nowrap | 2026-12-17 | Step states ("Waiting", "Working", "Can’t confirm") stay on one line; the step title wraps instead | [note](2026-12-17-step-state-nowrap.md) | active |
 | 7 | 2026-12-17-distill-repeats | 2026-12-17 | Distill: each fact once per screen (no start eyebrow, no second case status, no Visit/Order repeats, no "Proposal"/"Details" labels, one safety-flag paragraph) | [note](2026-12-17-distill-repeats.md) | active |
+| 8 | 2026-12-17-flatten-found-case | 2026-12-17 | Moment 3: the matched open case is a section between hairlines inside the agent card, not a nested card | [note](2026-12-17-flatten-found-case.md) | active |
 
 Status values: `active` (reapply after every export), `upstreamed` (now in the Claude source, skip it), `dropped` (no longer wanted, skip it).

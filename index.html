@@ -254,7 +254,7 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--line2);border-rad
 /* agent process ticker: each step rises in from the bottom and pushes the previous one out */
 .agentcard{background:var(--l50);border-color:var(--lilac);box-shadow:0 12px 32px -16px #4e3e6740;gap:14px}
 .agentcard .lab2{color:var(--p7)}
-.found{background:#fff;border:1px solid var(--lilac);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.found{border-top:1px solid var(--lilac);border-bottom:1px solid var(--lilac);padding:2px 0;display:flex;flex-direction:column;gap:10px}
 .agentcard .agent{height:24px;padding:0 8px 0 6px;gap:3px}.agentcard .agent .ms{font-size:16px}
 .tk{position:relative;height:84px;overflow:hidden}
 .tk-i{position:absolute;inset:0;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
@@ -519,7 +519,7 @@ function s1Checking() {
   return bar('Duplicate check', {cancel:1}) + `<div class="body">
   <div class="card agentcard">${done ? agent('Agent finished checking') : ''}${done ? `<div class="row${fresh ? ' fade-in' : ''}" role="status"><span class="ms" style="color:var(--otext);font-size:24px" aria-hidden="true">error</span><span class="h3">A colleague already reported this problem</span></div>` : ticker}
   ${done ? `<p class="muted${fresh ? ' fade-in' : ''}">Open case ${c.id} looks like the same problem. Review the match to decide how your request continues.</p>` : ''}
-  ${done ? `<div class="found${fresh ? ' fade-in' : ''}" style="padding:2px 12px">${tog('fc', `<span class="row" style="gap:8px"><span class="h4">Open case ${c.id}</span><span class="badge b-info">${c.status}</span></span>`)}${st.ui.fc ? rv('fc', `<div class="col" style="gap:10px;padding-bottom:10px">${dl([['Asset', `${c.asset} · ${c.no}`], ['Location', c.loc], ['Problem', c.prob], ['Reported', `${c.when} by ${c.by}`]])}<button class="btn link" style="align-self:flex-start" data-act="go" data-arg="m4">Compare with my request</button></div>`) : ''}</div>
+  ${done ? `<div class="found${fresh ? ' fade-in' : ''}">${tog('fc', `<span class="row" style="gap:8px"><span class="h4">Open case ${c.id}</span><span class="badge b-info">${c.status}</span></span>`)}${st.ui.fc ? rv('fc', `<div class="col" style="gap:10px;padding-bottom:10px">${dl([['Asset', `${c.asset} · ${c.no}`], ['Location', c.loc], ['Problem', c.prob], ['Reported', `${c.when} by ${c.by}`]])}<button class="btn link" style="align-self:flex-start" data-act="go" data-arg="m4">Compare with my request</button></div>`) : ''}</div>
   <button class="btn o-err full${fresh ? ' fade-in' : ''}" data-act="go" data-arg="m4">This is not the same problem</button>` : `${tog('open', 'View status')}${st.ui.open ? rv('open', steps(list)) : ''}`}</div>
   <button class="qi" data-act="tog" data-arg="mine" style="flex-direction:row;align-items:center;gap:12px;background:var(--bgm);border-color:var(--bgm)"><span class="ms" style="font-size:24px;color:var(--muted)" aria-hidden="true">description</span><span class="grow"><span class="t" style="display:block">See details of my request</span><span class="sm muted">${D.s1.req.asset} · reported ${D.s1.req.when.toLowerCase()}</span></span><span class="ms" style="font-size:24px" aria-hidden="true">chevron_right</span></button></div>${done ? snack() : ''}${st.ui.mine ? myCase() : ''}`;
 }
