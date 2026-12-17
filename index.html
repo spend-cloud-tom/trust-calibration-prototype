@@ -30,7 +30,7 @@
 /* elevation */
 --shadow-sm:0 1px 2px 0 #0a0a0a0f;--shadow-md:0 8px 24px -8px #0a0a0a1a;--shadow-lg:0 24px 48px -16px #0a0a0a29;
 /* motion */
---ease-out:cubic-bezier(0.22,1,0.36,1);--ui-duration-fast:.08s;--ui-duration:.24s;--ui-duration-moderate:.3s;--ui-duration-slow:.48s;
+--ease-out:cubic-bezier(0.22,1,0.36,1);--ease-in:cubic-bezier(0.55,0,0.74,0.18);--ui-duration-fast:.08s;--ui-duration:.24s;--ui-duration-moderate:.3s;--ui-duration-slow:.48s;
 /* buttons: data-button-colour=primary (default) + data-button-shape=product, size lg on the phone, sm in facilitator chrome */
 --ui-button-radius:999px;--ui-button-height-lg:2.75rem;--ui-button-padding-lg:1.25rem;--ui-button-label-size-lg:.9688rem;--ui-button-height-sm:1.875rem;--ui-button-padding-sm:.8125rem;--ui-button-label-size-sm:.8125rem;--ui-button-gap:.4375rem;--ui-button-label-weight:600;
 --ui-button-solid-bg:#27292b;--ui-button-solid-text:var(--ui-text-inverted);
@@ -297,14 +297,16 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--ui-border-accente
 .agentcard .lab2{color:var(--ui-color-primary-700)}
 .found{background:var(--ui-bg);border:1px solid var(--ui-bg-secondary);border-radius:var(--ui-radius-xl);padding:12px;display:flex;flex-direction:column;gap:10px}
 
-.tk{position:relative;height:84px;overflow:hidden}
-.tk-i{position:absolute;inset:0;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+/* smooth: items share one grid cell; the box keeps its 84px but grows for a step that wraps further, instead of clipping it */
+.tk{display:grid;min-height:84px;overflow:hidden}
+.tk-i{grid-area:1/1;align-self:start;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
 .tk-i .ico{width:24px;height:24px;display:grid;place-items:center}
 .tk-i .t{font:600 20px/28px 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em}.tk-i .n{font-size:14px;line-height:20px;color:var(--ui-text-muted)}
-.tk-i.in{animation:tkin var(--ui-duration-slow) var(--ease-out) both}
-.tk-i.out{animation:tkout var(--ui-duration-slow) var(--ease-out) both}
-@keyframes tkin{from{transform:translateY(100%);opacity:0}}
-@keyframes tkout{to{transform:translateY(-100%);opacity:0}}
+/* smooth: the old step is gone before the new one shows, so two texts never sit on top of each other at half opacity */
+.tk-i.in{animation:tkin var(--ui-duration-slow) var(--ease-out) var(--ui-duration) both}
+.tk-i.out{animation:tkout var(--ui-duration) var(--ease-in) both}
+@keyframes tkin{from{transform:translateY(24px);opacity:0}}
+@keyframes tkout{to{transform:translateY(-16px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.tk-i.out{display:none}}
 /* 30-second auto-confirm button: fills left to right, label inverts as the fill passes under it */
 .fillbtn{position:relative;overflow:hidden;background:var(--ui-bg);border-color:var(--ui-text);color:var(--ui-text)}
@@ -459,7 +461,7 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--ui-border-accente
 .scr .fade-in,.scr .fresh .ico,.scr .fresh .n{animation-duration:var(--ui-duration)}
 .scr .pop{animation:pop var(--ui-duration) var(--ease-out)}
 .scr .tog .ms{transition:transform var(--ui-duration) var(--ease-out)}
-.scr .tk-i.in,.scr .tk-i.out{animation-duration:var(--ui-duration-slow)}
+.scr .tk-i.in{animation-duration:var(--ui-duration-slow)} /* the old step leaves in --ui-duration, before the new one starts (2026-12-17-ticker-no-overlap) */
 .scr .notif{animation:dn var(--ui-duration-slow) var(--ease-out);transition:transform var(--ui-duration-fast) var(--ease-out)}
 .scr .snack.out{animation-duration:var(--ui-duration)}
 @media (prefers-reduced-motion:reduce){*:not(.sbar>span){animation:none!important;transition:none!important}}
