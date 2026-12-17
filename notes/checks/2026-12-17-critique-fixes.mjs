@@ -33,7 +33,7 @@ ok('F20 focus moves to the new screen title', await pg.evaluate(() => document.a
 await pg.click('[data-act=rejStart]');
 ok('F27 text field border is #767b80', (await pg.$eval('#why', t => { t.blur(); return getComputedStyle(t).borderTopColor; })) === 'rgb(118, 123, 128)');
 await pg.click('[data-act=ulkStart]');
-ok('F38 unlink copy says 15 seconds', (await pg.textContent('#uld')).includes('in 15 seconds'));
+ok('F38 unlink states the time in seconds (superseded by the snackbar from 2026-12-17-bias-and-timers)', (await pg.textContent('.snack')).includes('15 seconds'));
 
 // Scenario 2 Path 1
 await pg.click('[data-act=sessions]'); await run(1000);
