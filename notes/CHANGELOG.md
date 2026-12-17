@@ -11,5 +11,7 @@
 | 2 | 2026-12-17-harden-edge-cases | 2026-12-17 | Keyboard focus and Escape in sheets, auto-pause on hidden tab, no NaN countdown, reduced-motion progress line, offline icon fallback, long-input wrap, double-click guard | [note](2026-12-17-harden-edge-cases.md) | active |
 | 3 | 2026-12-17-clarify-ux-copy | 2026-12-17 | Clearer UX copy: action-named buttons, "request" not "case" for the participant's own report, reason helper on Reject, optional marker, plainer status lines | [note](2026-12-17-clarify-ux-copy.md) | active |
 | 4 | 2026-12-17-pause-resets-on-start | 2026-12-17 | Sessions, path switch and Restart start unpaused; a facilitator pause no longer carries over into the next run | [note](2026-12-17-pause-resets-on-start.md) | active |
+| 5 | 2026-12-17-layout-pass | 2026-12-17 | Layout pass: codes and dates never split across lines, no "Status" eyebrow on status cards, Request details + Audit trail in one card, tighter request list with top-aligned badges | [note](2026-12-17-layout-pass.md) | active |
+| 6 | 2026-12-17-step-state-nowrap | 2026-12-17 | Step states ("Waiting", "Working", "Can’t confirm") stay on one line; the step title wraps instead | [note](2026-12-17-step-state-nowrap.md) | active |
 
 Status values: `active` (reapply after every export), `upstreamed` (now in the Claude source, skip it), `dropped` (no longer wanted, skip it).

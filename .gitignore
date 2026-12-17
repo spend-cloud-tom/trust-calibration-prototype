@@ -1,1 +1,5 @@
 node_modules/
+
+# Local agent tool state (ruflo / claude-flow)
+.claude-flow/
+.swarm/
