@@ -1,0 +1,101 @@
+diff --git a/index.html b/index.html
+index 24fefcf..1820324 100644
+--- a/index.html
++++ b/index.html
+@@ -41,8 +41,19 @@ p,dd,.n,.why,.who{text-wrap:pretty}
+ /* polish: facilitator chrome runs on a laptop with a mouse, so it gets hover; icon buttons stay square-ish */
+ .fac button{display:inline-flex;align-items:center;gap:2px}.fac button:hover{background:var(--l50)}.fac button .ms{font-size:18px;margin:0 -4px}
+ .fac button[aria-pressed=true],.fac button[aria-pressed=true]:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+-.fac .msg{color:var(--otext);min-width:0}
+-.fac.hidden>*:not(.show){display:none}
++.fac>*{transition:opacity .24s var(--ease),visibility .24s}
++/* smooth: hiding fades the controls but keeps their space, so the phone never rescales or jumps; the toggle stays put */
++.fac.hidden>*:not(.show){opacity:0;visibility:hidden;pointer-events:none}
++.fac .show{width:28px;padding:0;justify-content:center}.fac .show .ms{margin:0}
++.fac.hidden .show{opacity:.45}.fac.hidden .show:hover,.fac.hidden .show:focus-visible{opacity:1}
++/* smooth: facilitator notes drop in as a toast over the facilitator bar instead of wrapping it onto a new line; it never covers the phone, and clicks pass through */
++.toast{position:fixed;left:50%;top:10px;z-index:20;display:flex;align-items:center;gap:8px;max-width:min(440px,calc(100vw - 32px));padding:10px 16px 10px 12px;border-radius:999px;background:var(--ink);color:#fff;font-size:13px;line-height:18px;font-weight:500;box-shadow:0 12px 28px -10px #0a0a0a66;transform:translate(-50%,-12px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s var(--ease),transform .4s var(--ease),visibility 0s .4s}
++.toast .ms{font-size:18px;color:var(--lilac)}
++.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .28s var(--ease),transform .4s var(--ease)}
++.toast.nudge{animation:nudge .32s var(--ease)}
++@keyframes nudge{40%{transform:translate(-50%,4px)}}
++/* smooth: Sessions and picking a scenario crossfade instead of cutting */
++::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:var(--ease)}
+ .phone-wrap{flex:none}
+ .phone{width:414px;height:868px;border-radius:56px;background:#131415;padding:12px;transform-origin:top center;box-shadow:0 24px 48px -16px #0a0a0a29}
+ .scr{position:relative;width:390px;height:844px;border-radius:44px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+@@ -354,6 +365,7 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--line2);border-rad
+ </head>
+ <body>
+ <div id="app"></div>
++<div class="toast" id="toast" role="status" aria-live="polite"></div>
+ <script>
+ {
+ /* ---------- Mock data (invented people, places and organisations) ---------- */
+@@ -441,6 +453,18 @@ const tog = (key, label, extra = '') => `<button class="tog" data-act="tog" data
+ 
+ /* ---------- state ---------- */
+ const st = {view:'select', s:1, p:1, id:null, ui:{}, timers:[], pend:[], paused:false, hold:false, frozeAt:false, hide:false, msg:''};
++/* smooth: crossfade between whole views where the browser supports it; plain swap otherwise or with reduced motion */
++const vt = fn => document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(fn) : fn();
++/* smooth: facilitator toast; shows for 2.8 s, a repeat click nudges it and restarts the clock, toast() hides it */
++let toastT;
++function toast(m) {
++  const el = document.getElementById('toast'); clearTimeout(toastT);
++  if (!m) { el.classList.remove('on'); return; }
++  const again = el.classList.contains('on');
++  el.innerHTML = ic('info') + `<span>${m}</span>`; el.classList.add('on');
++  if (again) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); }
++  toastT = setTimeout(() => el.classList.remove('on', 'nudge'), 2800);
++}
+ const later = (ms, fn) => { if (st.frozeAt) { st.pend.push({fn, ms}); return; } const t = {fn, due: Date.now() + ms}; t.id = setTimeout(() => { st.timers = st.timers.filter(x => x !== t); fn(); }, ms); st.timers.push(t); };
+ const clear = () => { st.timers.forEach(t => clearTimeout(t.id)); st.timers = []; st.pend = []; if (st.hold) { st.hold = false; if (!st.paused) st.frozeAt = false; } };
+ /* timers freeze while the facilitator pauses OR while the participant reads a sheet on Moment 3 (hold); frozeAt = when freezing began */
+@@ -763,7 +787,7 @@ function tick(n, next) { st.ui.k = 0; const step = () => { st.ui.k++; st.anim =
+ const OV = [s1Match, s2Proposal, s2Handover]; // screens that open a sheet over the previous screen
+ const path = () => P[`${st.s}-${st.p}`];
+ const scr = () => path().find(x => x.id === st.id);
+-function go(id) { clear(); st.id = id; st.msg = ''; const s = scr(); st.ui.lb = null; st.ui.mine = false; if (id !== 'm4') st.ui.rej = false; if (s.in === startConfirm) st.ui.cfStart = Date.now(); st.enter = OV.includes(s.r) ? 'ov' : 'pg'; if (s.id === 'm2' || s.id === 'm2r') { st.ui.k = 0; st.ui.pi = 0; } if (st.s === 1 && !['m0', 'm1', 'm2'].includes(s.id)) st.ui.k = 1; render(); if (s.in) s.in(); const sc = document.querySelector('.body'); if (sc) sc.scrollTop = 0; }
++function go(id) { clear(); st.id = id; toast(); const s = scr(); st.ui.lb = null; st.ui.mine = false; if (id !== 'm4') st.ui.rej = false; if (s.in === startConfirm) st.ui.cfStart = Date.now(); st.enter = OV.includes(s.r) ? 'ov' : 'pg'; if (s.id === 'm2' || s.id === 'm2r') { st.ui.k = 0; st.ui.pi = 0; } if (st.s === 1 && !['m0', 'm1', 'm2'].includes(s.id)) st.ui.k = 1; render(); if (s.in) s.in(); const sc = document.querySelector('.body'); if (sc) sc.scrollTop = 0; }
+ /* a new session, path or restart always begins running: a facilitator pause from the previous run doesn't carry over */
+ function start(s, p) { clear(); st.paused = false; st.hold = false; st.frozeAt = false; st.autoPaused = false; st.view = 'proto'; st.s = s; st.p = p; st.ui = {}; go(path()[0].id); }
+ 
+@@ -784,8 +808,7 @@ function render() {
+    <button data-act="path" data-arg="1" aria-pressed="${st.p === 1}">Path 1</button><button data-act="path" data-arg="2" aria-pressed="${st.p === 2}">Path 2</button>
+    <button data-act="step" data-arg="-1" aria-label="Previous screen">${ic('chevron_left')}</button><button data-act="pause" aria-pressed="${!!st.paused}" aria-label="${st.paused ? 'Resume auto-advance' : 'Pause auto-advance'}">${st.paused ? 'Paused · resume' : 'Pause'}</button><button data-act="step" data-arg="1" aria-label="Next screen">${ic('chevron_right')}</button>
+    <button data-act="restart">Restart</button><button data-act="sessions">Sessions</button>
+-   <button class="show" data-act="hide">${st.hide ? 'Show controls' : 'Hide'}</button>
+-   ${st.msg ? `<span class="msg" role="status">${st.msg}</span>` : ''}</div>
++   <button class="show" data-act="hide" aria-label="${st.hide ? 'Show controls' : 'Hide controls'}" title="${st.hide ? 'Show controls' : 'Hide controls'} (H)">${ic(st.hide ? 'visibility' : 'visibility_off')}</button></div>
+   <div class="phone-wrap"><div class="phone"><div class="scr" data-screen="${label}">
+    <div class="sb"><span>${s.time}</span><span>${ic('signal_cellular_alt')}${ic('wifi')}${ic('battery_full')}</span></div>
+    <div class="view${st.enter ? ' enter-' + st.enter : ''}">${s.r()}</div><div class="home"></div></div></div></div></div>`;
+@@ -836,11 +859,16 @@ addEventListener('resize', fit);
+ 
+ /* ---------- actions ---------- */
+ const A = {
+-  session: a => start(+a, 1),
+-  sessions: () => { clear(); st.view = 'select'; render(); },
++  session: a => vt(() => start(+a, 1)),
++  sessions: () => vt(() => { clear(); toast(); st.view = 'select'; render(); }),
+   path: a => start(st.s, +a),
+   restart: () => start(st.s, st.p),
+-  hide: () => { st.hide = !st.hide; render(); },
++  /* smooth: toggled in place (no re-render) so the fade can run */
++  hide: () => {
++    st.hide = !st.hide; const f = document.querySelector('.fac'), b = f && f.querySelector('.show'); if (!f) return;
++    const t = st.hide ? 'Show controls' : 'Hide controls';
++    f.classList.toggle('hidden', st.hide); b.setAttribute('aria-label', t); b.title = t + ' (H)'; b.innerHTML = ic(st.hide ? 'visibility' : 'visibility_off');
++  },
+   pause: () => {
+     if (!st.paused) { freeze(); st.paused = Date.now(); }
+     else { st.paused = false; thaw(); }
+@@ -850,7 +878,7 @@ const A = {
+   go: a => go(a),
+   cancelReq: () => start(st.s, st.p), // cancelling always returns to the first screen (with Submit request), state cleared
+   finish: () => { st.ui.conf = null; go('end'); },
+-  off: () => { st.msg = 'Not part of this path in the table: nothing happens.'; render(); },
++  off: () => toast('Not part of this test. Try another option.'),
+   tog: a => { st.ui[a] = !st.ui[a]; st.anim = st.ui[a] ? a : null; render(); },
+   submit1: () => { st.ui.sub = true; render(); later(2400, () => go('m2')); },
+   keep: () => st.p === 1 ? go('m5') : go('kept'),

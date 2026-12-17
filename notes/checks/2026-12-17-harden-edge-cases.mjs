@@ -86,7 +86,7 @@ const toMoment3 = async pg => { await pg.click('text=Submit request'); await pg.
 
 // 8. Icon font blocked: icon names are not spelled out
 { const pg = await page(); await pg.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()); await pg.goto(url);
-  await pg.click('text=Scenario 1');
+  await pg.click('text=Scenario 1'); await pg.waitForSelector('.scr .ms'); // scenario pick crossfades (2026-12-17-smooth-facilitator-chrome), so the phone renders a frame later
   const w = await pg.evaluate(() => { const e = document.querySelector('.scr .ms'); return [getComputedStyle(e).color, e.getBoundingClientRect().width]; });
   ok('icons are blank 1em slots without the font', w[0] === 'rgba(0, 0, 0, 0)' && w[1] <= 24, JSON.stringify(w));
   await pg.close(); }
