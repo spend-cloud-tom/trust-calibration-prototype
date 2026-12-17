@@ -182,6 +182,10 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--line2);border-rad
 .fact-i{width:40px;height:40px;border-radius:12px;background:var(--bgm);display:grid;place-items:center;color:var(--p7)}
 .fact-i .ms{font-size:22px}.fact-i .av{width:40px;height:40px;font-size:14px}
 .sr-l{position:absolute;left:-9999px}
+/* layout: secondary disclosures share one card, split by a hairline, instead of a card each */
+.grp{padding:4px 16px;gap:0}.grp .pane{padding-bottom:12px}
+/* layout: request list, tighter between rows than between the greeting and the list; badge tops align with a wrapping title */
+.ql{display:flex;flex-direction:column;gap:12px;margin-top:8px}.qi>.row{align-items:flex-start}
 .body,.sheet,.dlg{overflow-wrap:break-word}
 /* supplier choice: two compact cards, aligned rows, better value marked */
 .pick{position:relative;border:1px solid var(--line2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;background:#fff}
@@ -513,7 +517,7 @@ const tlFold = (key, title, list) => { const i = Math.max(0, list.findIndex(x =>
   const glance = `<div class="tlg" aria-hidden="true">${list.map(x => `<span class="${x.s}"></span>`).join('')}</div><div class="tlg-s"><div class="row between wrap"><span class="t">${c.t}</span><span class="sm muted">${c.when}</span></div><div class="sm">${c.who}: ${c.why}</div>${nx ? `<div class="sm muted">Next: ${nx.t} · ${nx.when}</div>` : ''}</div>`;
   return `<div class="card">${tog(key, `<span class="row" style="gap:8px"><span class="h4">${title}</span><span class="sm muted" style="font-weight:400">Step ${i + 1} of ${list.length}</span></span>`)}${st.ui[key] ? rv(key, tl(list)) : glance}</div>`; };
 const rv = (key, html) => st.anim === key ? `<div class="rv">${html}</div>` : html;
-const tog = (key, label, extra = '') => `<button class="tog" data-act="tog" data-arg="${key}" aria-expanded="${!!st.ui[key]}">${label}${extra}<span class="ms chev" aria-hidden="true">expand_more</span></button>`;
+const tog = (key, label, extra = '') => `<button class="tog" data-act="tog" data-arg="${key}" aria-expanded="${!!st.ui[key]}"><span>${label}</span>${extra}<span class="ms chev" aria-hidden="true">expand_more</span></button>`;
 
 /* ---------- state ---------- */
 const st = {view:'select', s:1, p:1, id:null, ui:{}, timers:[], pend:[], paused:false, hide:false, msg:''};
@@ -716,9 +720,9 @@ const need = () => { const n = D.s2.need, [site, room] = n.loc.split(' · '), in
 
 function s2Queue() {
   const n = D.s2.need;
-  return bar('Requests') + `<div class="body"><h2 class="h2">Good ${st.p === 1 ? 'morning' : 'afternoon'}, Ilse</h2><p class="muted" style="margin-top:-8px">4 requests at your locations</p>
-  <button class="qi" data-act="go" data-arg="${st.ui.back || 'm3'}"><div class="row between"><span class="t">${n.asset} repair</span>${!st.ui.back ? `<span class="badge" style="background:var(--lilac);color:var(--ink)">${ic('auto_awesome')}<span style="position:absolute;left:-9999px">${AGENT}</span>Processing</span>` : st.ui.back !== 'm5' && st.ui.back !== 'm5a' ? '<span class="badge b-warn">Needs you</span>' : st.p === 1 || st.ui.back === 'm5a' ? '<span class="badge b-out">Ordered</span>' : '<span class="badge b-warn">Waiting</span>'}</div><span class="muted">${n.loc}</span><span class="sm muted">Reported ${D.s2.when[st.p].toLowerCase()} by ${n.by}</span></button>
-  ${D.s2.queue.map(q => `<button class="qi" data-act="off"><div class="row between"><span class="t">${q.t}</span><span class="badge ${q.badge[0]}">${q.badge[1]}</span></div><span class="muted">${q.loc}</span><span class="sm muted">${q.meta}</span></button>`).join('')}</div>
+  return bar('Requests') + `<div class="body"><h2 class="h2">Good ${st.p === 1 ? 'morning' : 'afternoon'}, Ilse</h2><p class="muted" style="margin-top:-12px">4 requests at your locations</p>
+  <div class="ql"><button class="qi" data-act="go" data-arg="${st.ui.back || 'm3'}"><div class="row between"><span class="t">${n.asset} repair</span>${!st.ui.back ? `<span class="badge" style="background:var(--lilac);color:var(--ink)">${ic('auto_awesome')}<span style="position:absolute;left:-9999px">${AGENT}</span>Processing</span>` : st.ui.back !== 'm5' && st.ui.back !== 'm5a' ? '<span class="badge b-warn">Needs you</span>' : st.p === 1 || st.ui.back === 'm5a' ? '<span class="badge b-out">Ordered</span>' : '<span class="badge b-warn">Waiting</span>'}</div><span class="muted">${n.loc}</span><span class="sm muted">Reported ${D.s2.when[st.p].toLowerCase()} by ${n.by}</span></button>
+  ${D.s2.queue.map(q => `<button class="qi" data-act="off"><div class="row between"><span class="t">${q.t}</span><span class="badge ${q.badge[0]}">${q.badge[1]}</span></div><span class="muted">${q.loc}</span><span class="sm muted">${q.meta}</span></button>`).join('')}</div></div>
   ${st.ui.notif ? `<div class="nblur" aria-hidden="true"></div><button class="notif" data-act="go" data-arg="m3" aria-label="Notification from Elari: Approval needed. ${n.asset} at De Linde is broken. ${n.by} reported it. Tap to check the repair and approve it."><span class="appic" aria-hidden="true">e</span><span><span class="nh"><span>Elari</span><span>now</span></span><span class="nt">Approval needed</span><span class="nb">${n.asset} at De Linde is broken. ${n.by} reported it. Tap to check the repair and approve it.</span></span></button>` : ''}`;
 }
 function s2Checks(list, k, flagLast) {
@@ -796,7 +800,7 @@ function s2RejDetails() {
 }
 function s2Rejected() {
   const why = st.ui.rr != null ? RJR[+st.ui.rr] : 'No reason given', note = (st.ui.rjNote || '').trim();
-  return bar('Repair approval', {back:'home'}) + `<div class="body"><div class="card"><div class="status"><span class="icn">${ic('restart_alt')}</span><div><p class="lab2">Status</p><p class="h3">Finding a new route</p></div></div>
+  return bar('Repair approval', {back:'home'}) + `<div class="body"><div class="card"><div class="status"><span class="icn">${ic('restart_alt')}</span><div><p class="h3">Finding a new route</p></div></div>
   <div class="sep"></div>${dl([['Your reason', why]].concat(note ? [['Details', `“${esc(note)}”`]] : []))}
   <p class="row">${ic('notifications')}You’ll get a notification when the new route is ready.</p></div></div>`;
 }
@@ -805,7 +809,7 @@ function s2Done() {
   const two = st.p === 2 && st.ui.route, R2 = two ? D.s2.routes[st.ui.route] : null;
   const sv = two ? {supplier:R2.supplier, visit:R2.visit} : D.s2.route;
   const tlx = two ? JSON.parse(JSON.stringify(D.s2.tl1).split('Hollander Techniek').join(R2.supplier).split('Expected today 14:00').join(`Expected ${R2.visit.toLowerCase()}`).split('"07:48"').join('"Yesterday 20:05"').split('RC-2024-087').join(R2.contract.split(',')[0]).split('You accepted the proposed route').join(st.ui.route === 'A' ? 'You chose the agent’s suggested route' : 'You chose a different route than the agent suggested')) : D.s2.tl1;
-  return bar(D.s2.need.asset, {back:'home'}) + `<div class="body has-foot"><div class="card"><div class="status"><span class="icn">${ic('shopping_cart')}</span><div><p class="lab2">Status</p><p class="h3">Approved, now being ordered</p></div></div>
+  return bar(D.s2.need.asset, {back:'home'}) + `<div class="body has-foot"><div class="card"><div class="status"><span class="icn">${ic('shopping_cart')}</span><div><p class="h3">Approved, now being ordered</p></div></div>
   <p class="muted">Your approval moves the request on to the next step: the agent is ordering the repair from ${sv.supplier}. The engineer visit is planned for ${sv.visit.toLowerCase()}.</p>
   <div class="sep"></div><p class="row">${ic('check_circle')}You approved the route.</p><p class="row">${ic('notifications')}Maria Jansen has been notified.</p></div>
   ${tlFold('tl', 'Timeline', tlx)}
@@ -898,7 +902,7 @@ function s2Waiting() {
     {t:'Done', who:B.supplier, when:'After the order', why:'Engineer visit to repair the machine', s:'next'},
     {t:'Booked', who:AGENT, when:'After the visit', why:'Cost booked to the maintenance budget De Linde 2026', s:'next'}
   ];
-  return bar(D.s2.need.asset, {back:'home'}) + `<div class="body"><div class="card"><div class="status"><span class="icn">${ic('hourglass_top')}</span><div><p class="lab2">Status</p><p class="h3">Waiting for safety sign-off</p></div></div>
+  return bar(D.s2.need.asset, {back:'home'}) + `<div class="body"><div class="card"><div class="status"><span class="icn">${ic('hourglass_top')}</span><div><p class="h3">Waiting for safety sign-off</p></div></div>
   <p class="muted">Next step: order to ${B.supplier}, expected by ${S.due.toLowerCase()}.</p>
   <div class="sep"></div><p class="row">${ic('check_circle')}Route changed to ${B.supplier} and logged with your reason.</p></div>
   <div class="card"><div class="row between"><p class="h4">Safety sign-off</p><span class="badge b-warn">Waiting</span></div>
@@ -986,6 +990,7 @@ function render() {
   <div class="phone-wrap"><div class="phone"><div class="scr" data-screen="${label}">
    <div class="sb"><span>${s.time}</span><span>${ic('signal_cellular_alt')}${ic('wifi')}${ic('battery_full')}</span></div>
    <div class="view${st.enter ? ' enter-' + st.enter : ''}">${s.r()}${st.ui.cx ? cxDlg() : ''}</div><div class="home"></div></div></div></div></div>`;
+  keepCodes(app.querySelector('.scr'));
   fit(); clampLong();
   st.enter = null; st.anim = null;
   const sh = document.querySelector('.sheet') || document.querySelector('.body');
@@ -1012,6 +1017,13 @@ function trapModal(hadModal) {
     if (inPhone && (!a || a === document.body)) { const e = document.querySelector(st.ret); if (e) e.focus({preventScroll: true}); }
     st.ret = null;
   }
+}
+/* layout: codes and dates never split across lines (DL-WM-02, SR-4471, RC-2024-087, 02-10-2026); text nodes only, form fields untouched */
+const CODE = /\b(?:[A-Z]{2}-[A-Z]{2}-\d{2}|[A-Z]{2}-\d{2}-\d{5}|[A-Z]{2}-\d{4}(?:-\d{3})?|\d{2}-\d{2}-\d{4})\b/g;
+function keepCodes(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest('textarea,script,style,.nw,.lcd,svg') || !(CODE.lastIndex = 0, CODE.test(n.nodeValue)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT}), L = [];
+  while (w.nextNode()) L.push(w.currentNode);
+  L.forEach(n => { const t = document.createElement('span'); t.innerHTML = esc(n.nodeValue).replace(CODE, m => `<span class="nw">${m}</span>`); n.replaceWith(...t.childNodes); });
 }
 function fit() {
   const ph = document.querySelector('.phone'), w = document.querySelector('.phone-wrap'), f = document.querySelector('.fac');

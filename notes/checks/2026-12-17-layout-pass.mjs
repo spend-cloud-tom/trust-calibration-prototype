@@ -16,25 +16,25 @@ await pg.click('[data-act=pause]');
 // Start screen: asset number kept whole
 ok('asset number DL-WM-02 wrapped in .nw', await pg.locator('.scr dd .nw', { hasText: 'DL-WM-02' }).count() > 0);
 
-// Path 2, Moment 5: no Status eyebrow, details + audit grouped in one card
+// Path 2, Moment 5: no Status eyebrow (the export of 2026-12-17 dropped the Request details / Audit trail disclosures here)
 await pg.click('[data-act=path][data-arg="2"]'); await pg.click('[data-act=pause]');
 for (let i = 0; i < 5; i++) await pg.click('[data-act=step][data-arg="1"]');
 ok('on Moment 5', (await pg.textContent('#lab')).endsWith('Moment 5'));
 ok('no "Status" label above the status heading', await pg.locator('.status .lab2', { hasText: /^Status$/ }).count() === 0);
-const grp = pg.locator('.card.grp');
-ok('one grouped card holds both disclosures', await grp.count() === 1 && await grp.locator('[data-arg=det]').count() === 1 && await grp.locator('[data-arg=aud]').count() === 1);
-await pg.click('[data-act=tog][data-arg=aud]');
-const tg = await pg.locator('[data-arg=aud]').evaluate(e => [...e.children].length);
-ok('audit toggle label stays one flex item (label + chevron)', tg === 2, `children=${tg}`);
+// toggle label stays one flex item (label + chevron)
+await pg.click('[data-act=sessions]'); await pg.click('text=Scenario 2'); await pg.click('[data-act=pause]');
+await pg.evaluate(() => go('m5'));
+const tg = await pg.locator('.tog').first().evaluate(e => [...e.children].length);
+ok('toggle label stays one flex item (label + chevron)', tg === 2, `children=${tg}`);
 
-// Textarea content is never rewritten
-await pg.click('text=Restart'); await pg.click('[data-act=pause]');
-for (let i = 0; i < 4; i++) await pg.click('[data-act=step][data-arg="1"]');
-await pg.fill('#why', 'Not SR-4471'); await pg.click('[data-act=tog][data-arg=cmp]');
+// Textarea content is never rewritten (Scenario 1 unlink reason)
+await pg.click('[data-act=sessions]'); await pg.click('text=Scenario 1'); await pg.click('[data-act=pause]');
+await pg.evaluate(() => go('m4')); await pg.click('[data-act=rejStart]');
+await pg.fill('#why', 'Not SR-4471'); await pg.evaluate(() => render());
 ok('typed reason untouched after re-render', await pg.inputValue('#why') === 'Not SR-4471');
 
 // Scenario 2 request list
-await pg.click('text=Sessions'); await pg.click('text=Scenario 2'); await pg.click('[data-act=pause]');
+await pg.click('[data-act=sessions]'); await pg.click('text=Scenario 2'); await pg.click('[data-act=pause]');
 ok('request list grouped in .ql', await pg.locator('.ql > .qi').count() === 4);
 
 ok('no page errors', errs.length === 0, errs.join(' | '));
