@@ -15,5 +15,6 @@
 | 6 | 2026-12-17-step-state-nowrap | 2026-12-17 | Step states ("Waiting", "Working", "Can’t confirm") stay on one line; the step title wraps instead | [note](2026-12-17-step-state-nowrap.md) | active |
 | 7 | 2026-12-17-distill-repeats | 2026-12-17 | Distill: each fact once per screen (no start eyebrow, no second case status, no Visit/Order repeats, no "Proposal"/"Details" labels, one safety-flag paragraph) | [note](2026-12-17-distill-repeats.md) | active |
 | 8 | 2026-12-17-flatten-found-case | 2026-12-17 | Moment 3: the matched open case is a section between hairlines inside the agent card, not a nested card | [note](2026-12-17-flatten-found-case.md) | active |
+| 9 | 2026-12-17-polish-pass | 2026-12-17 | Polish: supplier rows line up across both cards, "today 08:47" stays whole, facilitator chevron icons + hover, lilac text selection and purple caret | [note](2026-12-17-polish-pass.md) | active |
 
 Status values: `active` (reapply after every export), `upstreamed` (now in the Claude source, skip it), `dropped` (no longer wanted, skip it).
