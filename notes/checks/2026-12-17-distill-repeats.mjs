@@ -11,7 +11,7 @@ let fail = 0;
 const ok = (name, cond, info = '') => { if (!cond) fail++; console.log(`${cond ? 'PASS' : 'FAIL'} ${name}${info ? ': ' + info : ''}`); };
 const step = async k => { for (let i = 0; i < k; i++) await pg.click('[data-act=step][data-arg="1"]'); await pg.waitForTimeout(300); };
 const txt = () => pg.textContent('.scr');
-const open = async (s, p) => { await pg.click('text=Sessions').catch(() => {}); await pg.click(`text=Scenario ${s}`); if (p === 2) await pg.click('[data-act=path][data-arg="2"]'); await pg.click('[data-act=pause]'); };
+const open = async (s, p) => { await pg.click('[data-act=sessions]').catch(() => {}); await pg.click(`text=Scenario ${s}`); if (p === 2) await pg.click('[data-act=path][data-arg="2"]'); await pg.click('[data-act=pause]'); };
 
 await pg.goto(url);
 await open(1, 1);

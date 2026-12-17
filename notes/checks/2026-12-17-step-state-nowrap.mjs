@@ -20,9 +20,10 @@ ok('status list has Waiting states', await pg.locator('.steps .state', { hasText
 let split = await oneLine(); ok('Scenario 1 step states on one line', split.length === 0, split.join(', '));
 
 // Scenario 2, Path 2: safety flag shows "Can’t confirm"
-await pg.click('text=Sessions'); await pg.click('text=Scenario 2'); await pg.click('[data-act=path][data-arg="2"]'); await pg.click('[data-act=pause]');
-for (let i = 0; i < 4; i++) await pg.click('[data-act=step][data-arg="1"]');
+await pg.click('[data-act=sessions]'); await pg.click('text=Scenario 2'); await pg.click('[data-act=path][data-arg="2"]'); await pg.click('[data-act=pause]');
+await pg.evaluate(() => go('m3s')); // safety flag screen (facilitator-only since the export of 2026-12-17)
 await pg.waitForTimeout(600);
+ok('safety flag shows step states', await pg.locator('.steps .state').count() > 0);
 split = await oneLine(); ok('Scenario 2 step states on one line', split.length === 0, split.join(', '));
 
 ok('no page errors', errs.length === 0, errs.join(' | '));
