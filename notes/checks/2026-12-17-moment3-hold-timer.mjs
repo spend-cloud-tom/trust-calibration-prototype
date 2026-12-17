@@ -10,7 +10,7 @@ const b = await chromium.launch(); const pg = await b.newPage();
 const errs = []; pg.on('pageerror', e => errs.push(e.message));
 let fail = 0;
 const expect = async (name, want) => { const got = await pg.textContent('#lab'); const ok = got.endsWith(want); if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}: ${got}`); };
-const toMoment3 = async () => { await pg.click('text=Submit request'); await pg.clock.runFor(2500 + 1400 * 6 + 1200); };
+const toMoment3 = async () => { await pg.click('button:text-matches("^Submit (case|request)$")'); await pg.clock.runFor(2500 + 1400 * 6 + 1200); };
 const closeSheet = () => pg.click('[data-arg="mine"][aria-label="Close"]');
 
 await pg.clock.install();

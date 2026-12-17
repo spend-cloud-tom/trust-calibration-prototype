@@ -20,6 +20,7 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* phone UI: no hover states (touch has none); buttons show a pressed state on :active instead */
 :focus-visible{outline:2px solid var(--p5);outline-offset:2px}
+html:not(.ms-ok) .ms{color:transparent!important;width:1em;overflow:hidden}
 .ms{font-family:'Material Symbols Rounded';font-weight:300;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;flex:none}
 h1,h2,h3,p{margin:0}
 p,dd,.n,.why,.who{text-wrap:pretty}
@@ -181,6 +182,7 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--line2);border-rad
 .fact-i{width:40px;height:40px;border-radius:12px;background:var(--bgm);display:grid;place-items:center;color:var(--p7)}
 .fact-i .ms{font-size:22px}.fact-i .av{width:40px;height:40px;font-size:14px}
 .sr-l{position:absolute;left:-9999px}
+.body,.sheet,.dlg{overflow-wrap:break-word}
 /* supplier choice: two compact cards, aligned rows, better value marked */
 .pick{position:relative;border:1px solid var(--line2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;background:#fff}
 .pick input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
@@ -419,7 +421,7 @@ input[type=text]{width:100%;height:44px;border:1px solid var(--line2);border-rad
 .scr .tk-i.in,.scr .tk-i.out{animation-duration:var(--ds-slow)}
 .scr .notif{animation:dn var(--ds-slow) var(--ds-ease);transition:transform var(--ds-fast) var(--ds-ease)}
 .scr .snack.out{animation-duration:var(--ds-base)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.sbar>span){animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -622,7 +624,7 @@ function s1CaseView() {
   const lbx = st.ui.lb ? (() => { const p = P[st.ui.lb.s][st.ui.lb.i]; return `<div class="lb${st.anim === 'lb' ? ' fade-in' : ''}" role="dialog" aria-modal="true" aria-label="Photo viewer"><div class="lb-top"><span class="sm">${p.by} · ${st.ui.lb.i + 1} of ${P[st.ui.lb.s].length}</span><button class="ib" data-act="lbClose" aria-label="Close photo">${ic('close')}</button></div><div class="lb-img"><img src="${p.src}" alt="${p.cap}"></div><div class="lb-nav"><button class="ib" data-act="lbNav" data-arg="-1" aria-label="Previous photo">${ic('chevron_left')}</button><button class="ib" data-act="lbNav" data-arg="1" aria-label="Next photo">${ic('chevron_right')}</button></div><p class="lb-cap">${p.cap}</p></div>`; })() : '';
   const dlg = st.ui.rej ? `<div class="dlg-s${st.anim === 'dlg' ? ' fade-in' : ''}"><section class="dlg${st.anim === 'dlg' ? ' pop' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="rjt" aria-describedby="rjd">
     <div class="col" style="gap:4px"><h2 class="h3" id="rjt">Unlink your case?</h2><p class="muted" id="rjd">Your case will no longer be linked to similar case ${c.id} and will be handled on its own.</p></div>
-    <div class="col"><label class="fl" for="why">What’s different? <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="why" data-in="why1" placeholder="For example: different machine" style="min-height:64px">${esc(st.ui.why1 || '')}</textarea></div>
+    <div class="col"><label class="fl" for="why">What’s different? <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="why" maxlength="500" data-in="why1" placeholder="For example: different machine" style="min-height:64px">${esc(st.ui.why1 || '')}</textarea></div>
     <div class="row" style="gap:8px"><button class="btn subtle grow" style="padding:0 12px" data-act="rejCancel">Keep link</button><button class="btn solid grow" style="padding:0 12px" data-act="ulkStart">Unlink case</button></div></section></div>` : '';
   return bar('', {back:'go', arg:'m3', cancel:1}) + `<div class="body">
   <div class="card"><div class="row between"><span class="h4">Similar case ${c.id}</span><span class="badge b-info">${c.status}</span></div>
@@ -688,7 +690,7 @@ function s1Compare() {
   <div class="col" style="gap:4px"><h2 class="h3">Is this the same problem?</h2><p class="muted">Check your report against case ${c.id}, reported by ${c.by} ${at}.</p></div>
   ${confCard}
   ${difCard}
-  <div class="col"><label class="fl" for="why">Why isn’t this a match? <span class="req">*</span><span class="sr" style="position:absolute;left:-9999px">required</span></label><textarea id="why" data-in="why1" required aria-required="true" placeholder="For example: different machine">${esc(st.ui.why1 || '')}</textarea></div>
+  <div class="col"><label class="fl" for="why">Why isn’t this a match? <span class="req">*</span><span class="sr" style="position:absolute;left:-9999px">required</span></label><textarea id="why" maxlength="500" data-in="why1" required aria-required="true" placeholder="For example: different machine">${esc(st.ui.why1 || '')}</textarea></div>
   <div class="foot"><div class="row" style="gap:8px"><button class="btn subtle grow" style="padding:0 12px" data-act="keep">Keep match</button><button class="btn s-err grow" id="rejBtn" style="padding:0 12px" data-act="rejStart" ${(st.ui.why1 || '').trim() ? '' : 'disabled'}>Reject match</button></div></div></div>${sheet}${dlg}${lbx}`;
 }
 function s1Linked() {
@@ -847,13 +849,13 @@ function s2Compare() {
   <fieldset class="rc-g rc-v"><legend class="sr-l">Choose a route</legend>${card('A')}${card('B')}</fieldset>
   <p class="sm muted" style="margin-top:-8px">Green marks the better value on each line.</p>
   ${score}
-  <div class="col"><label class="fl" for="why2">Why this route? <span class="req">*</span><span class="sr-l">required</span></label><textarea id="why2" data-in="why2" required aria-required="true" placeholder="For example: new supplier agreement signed last week" style="min-height:64px">${esc(st.ui.why2 || '')}</textarea><p class="sm muted">Saved with your decision in the audit trail.</p></div>
+  <div class="col"><label class="fl" for="why2">Why this route? <span class="req">*</span><span class="sr-l">required</span></label><textarea id="why2" maxlength="500" data-in="why2" required aria-required="true" placeholder="For example: new supplier agreement signed last week" style="min-height:64px">${esc(st.ui.why2 || '')}</textarea><p class="sm muted">Saved with your decision in the audit trail.</p></div>
   <button class="btn solid full" id="confirm" data-act="cf2Open" ${ok ? '' : 'disabled'}>Confirm</button>
   <button class="btn link" style="align-self:center;color:var(--muted);font-weight:400;font-size:14px" data-act="go" data-arg="rjd">Neither route works for me</button></div>${st.ui.rq ? s2Case() : ''}${st.ui.cf2 && sel ? `<div class="dlg-s${st.anim === 'cf2' ? ' fade-in' : ''}"><section class="dlg${st.anim === 'cf2' ? ' pop' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="c2h" aria-describedby="c2d">
   <div class="col" style="gap:4px"><h2 class="h3" id="c2h">Approve this route?</h2><p class="muted" id="c2d">${R[sel].supplier} will repair washing machine B for ${R[sel].cost}. Visit: ${R[sel].visit.toLowerCase()}. Your reason is saved with the decision.</p></div>
   <div class="row" style="gap:8px"><button class="btn subtle grow" style="padding:0 12px" data-act="cf2Cancel">Cancel</button><button class="btn solid grow" style="padding:0 12px" data-act="confirm2go">Yes, approve</button></div></section></div>` : ''}${false ? `<div class="dlg-s${st.anim === 'rsn' ? ' fade-in' : ''}"><section class="dlg${st.anim === 'rsn' ? ' pop' : ''}" role="dialog" aria-modal="true" aria-labelledby="rst">
   <div class="col" style="gap:4px"><h2 class="h3" id="rst">Why ${R[sel].supplier}?</h2><p class="muted">Your reason is saved with the decision. The agent uses it to suggest better next time.</p></div>
-  <div class="col"><label class="fl" for="why2">Reason for your choice <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="why2" data-in="why2" placeholder="For example: needed back today" style="min-height:88px">${esc(st.ui.why2 || '')}</textarea></div>
+  <div class="col"><label class="fl" for="why2">Reason for your choice <span class="muted" style="font-weight:400">(optional)</span></label><textarea id="why2" maxlength="500" data-in="why2" placeholder="For example: needed back today" style="min-height:88px">${esc(st.ui.why2 || '')}</textarea></div>
   <div class="row" style="gap:8px"><button class="btn subtle grow" style="padding:0 12px" data-act="rsnClose">Cancel</button><button class="btn solid grow" style="padding:0 12px" data-act="confirm2go">Confirm</button></div></section></div>` : ''}`;
 }
 function s2Rerun() {
@@ -871,7 +873,8 @@ function s2Safety() {
   <div class="card soft"><p>This needs sign-off from the person responsible for technical safety at De Linde.</p>
   <button class="btn solid full" data-act="go" data-arg="m4">Hand off</button></div></div>`;
 }
-const cdText = () => { const ms = Math.max(0, st.ui.dl - (st.paused || Date.now())), s = Math.floor(ms / 1000); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+const CD = (17 * 3600 + 58 * 60) * 1000;
+const cdText = () => { const ms = st.ui.dl ? Math.max(0, st.ui.dl - (st.paused || Date.now())) : CD, s = Math.floor(ms / 1000); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 function s2Handover() {
   const S = D.s2.safety;
   return s2Safety() + `<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="ht"><div class="grab"></div>
@@ -950,7 +953,7 @@ const P = {
 };
 const PN = {1:'Path 1', 2:'Path 2'};
 
-function startCd() { if (!st.ui.dl) st.ui.dl = Date.now() + (17 * 3600 + 58 * 60) * 1000; later(0, cdLoop); }
+function startCd() { if (!st.ui.dl) st.ui.dl = (st.paused || Date.now()) + CD; later(0, cdLoop); }
 function cdLoop() { document.querySelectorAll('[data-cd]').forEach(e => e.textContent = cdText()); later(1000, cdLoop); }
 /* check pacing: slow enough for a participant to read each result, and to see "Checks done" before the next screen */
 function tick(n, next) { st.ui.k = 0; const step = () => { st.ui.k++; st.anim = 'k'; render(); if (st.ui.k < n) later(2000, step); else later(2500, () => go(next)); }; later(1500, step); }
@@ -969,7 +972,7 @@ function render() {
     return;
   }
   const s = scr(), label = `Scenario ${st.s} · ${PN[st.p]} · ${s.m}`;
-  const keepFocus = document.activeElement && document.activeElement.id;
+  const keepFocus = focusKey(document.activeElement), hadModal = !!document.querySelector('.scr [aria-modal=true]');
   const scrollY = document.querySelector('.sheet') ? document.querySelector('.sheet').scrollTop : (document.querySelector('.body') || {}).scrollTop;
   app.innerHTML = `<div class="stage">
   <div class="fac ${st.hide ? 'hidden' : ''}" aria-label="Facilitator controls">
@@ -986,7 +989,28 @@ function render() {
   st.enter = null; st.anim = null;
   const sh = document.querySelector('.sheet') || document.querySelector('.body');
   if (sh && scrollY) sh.scrollTop = scrollY;
-  if (keepFocus) { const e = document.getElementById(keepFocus); if (e) e.focus(); }
+  if (keepFocus) { const e = document.querySelector(keepFocus); if (e) e.focus(); }
+  trapModal(hadModal);
+}
+function focusKey(el) {
+  if (!el || el === document.body) return null;
+  if (el.id) return '#' + CSS.escape(el.id);
+  if (el.dataset.act) return `[data-act="${el.dataset.act}"]` + (el.dataset.arg != null ? `[data-arg="${el.dataset.arg}"]` : '');
+  if (el.name && el.value) return `input[name="${el.name}"][value="${el.value}"]`;
+  return null;
+}
+function trapModal(hadModal) {
+  const scr = document.querySelector('.scr'); if (!scr) return;
+  const ms = scr.querySelectorAll('[aria-modal=true]'), m = ms[ms.length - 1];
+  const root = m && m.closest('.scrim,.dlg-s,.lb'), a = document.activeElement, inPhone = !a || a === document.body || scr.contains(a);
+  if (root) {
+    [...root.parentElement.children].forEach(c => { if (c !== root && !c.classList.contains('snack')) c.inert = true; });
+    if (!hadModal && inPhone) st.ret = focusKey(a);
+    if (inPhone && !m.contains(a)) { const f = m.querySelector('button:not(:disabled),input,textarea,[tabindex]'); if (f) f.focus({preventScroll: true}); }
+  } else if (hadModal && st.ret) {
+    if (inPhone && (!a || a === document.body)) { const e = document.querySelector(st.ret); if (e) e.focus({preventScroll: true}); }
+    st.ret = null;
+  }
 }
 function fit() {
   const ph = document.querySelector('.phone'), w = document.querySelector('.phone-wrap'), f = document.querySelector('.fac');
@@ -1034,10 +1058,10 @@ const A = {
   submit1: () => { st.ui.sub = true; render(); later(2400, () => go('m2')); },
   keep: () => st.p === 1 ? go('m5') : go('kept'),
   home: () => { st.ui.back = st.id; st.ui.notif = false; go('m1'); },
-  rejStart: () => { if (st.id !== 'm4') { go('m4'); return; } st.ui.rej = true; st.anim = 'dlg'; render(); },
+  rejStart: () => { if (st.id !== 'm4') { go('m4'); return; } if (st.ui.rej) return; st.ui.rej = true; st.anim = 'dlg'; render(); },
   photo: a => { const [s, i] = a.split('-'); st.ui.lb = {s, i: +i}; st.anim = 'lb'; render(); },
   lbClose: () => { st.ui.lb = null; render(); },
-  lbNav: a => { st.ui.lb.i = (st.ui.lb.i + +a + 2) % 2; render(); },
+  lbNav: a => { const n = photos()[st.ui.lb.s].length; st.ui.lb.i = (st.ui.lb.i + +a + n) % n; render(); },
   decStart: a => { st.ui.dec = a; st.anim = 'dec'; render(); },
   decUndo: () => { clear(); st.ui.dec = null; st.ui.ujStart = null; render(); },
   decDone: () => { const a = st.ui.dec; clear(); st.ui.dec = null; st.ui.ujStart = null; go(a === 'acc' ? 'm5' : 'rjd'); },
@@ -1053,7 +1077,8 @@ const A = {
   confirm2go: () => { st.ui.rsn = false; st.ui.cf2 = false; go('m5a'); }
 };
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-act]'); if (!t || t.disabled) return;
+  const t = e.target.closest('[data-act]'); if (!t || t.disabled || !A[t.dataset.act]) return;
+  if (e.detail > 1 && t.closest('.scr')) return; // second click of a double-click inside the phone
   A[t.dataset.act](t.dataset.arg);
 });
 document.addEventListener('input', e => {
@@ -1066,13 +1091,19 @@ document.addEventListener('input', e => {
   if (rb && k === 'why1') rb.disabled = !st.ui.why1.trim();
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && st.view === 'proto') { if (st.ui.cx) { A.cancelKeep(); return; } if (st.ui.dec) { A.decUndo(); return; } if (st.ui.cf2) { A.cf2Cancel(); return; } if (st.ui.ulk) { A.ulkUndo(); return; } if (st.ui.lb) { A.lbClose(); return; } if (st.ui.rej && st.id === 'm4') { A.rejCancel(); return; } }
+  if (e.key === 'Escape' && st.view === 'proto') { if (st.ui.cx) { A.cancelKeep(); return; } if (st.ui.dec) { A.decUndo(); return; } if (st.ui.cf2) { A.cf2Cancel(); return; } if (st.ui.ulk) { A.ulkUndo(); return; } if (st.ui.lb) { A.lbClose(); return; } if (st.ui.rej && st.id === 'm4') { A.rejCancel(); return; } if (st.ui.rsn) { A.rsnClose(); return; } if (st.ui.mine) { A.tog('mine'); return; } if (st.ui.cmpx) { A.tog('cmpx'); return; } if (scr().r === s2Handover) { go('m3s'); return; } }
   if (st.view !== 'proto' || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === 'h' || e.key === 'H') A.hide();
   if (e.key === 'p' || e.key === 'P') A.pause();
   if (e.key === 'ArrowRight') A.step(1);
   if (e.key === 'ArrowLeft') A.step(-1);
 });
+document.addEventListener('visibilitychange', () => {
+  if (st.view !== 'proto') return;
+  if (document.hidden && !st.paused) { st.autoPaused = true; A.pause(); }
+  else if (!document.hidden && st.autoPaused) { st.autoPaused = false; if (st.paused) A.pause(); }
+});
+document.fonts && document.fonts.load("300 20px 'Material Symbols Rounded'", 'check').then(f => { if (f.length) document.documentElement.classList.add('ms-ok'); }, () => {});
 render();
 }
 </script>
